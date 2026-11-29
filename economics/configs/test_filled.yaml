@@ -1,0 +1,56 @@
+name: "Test Hardware"
+
+tokens_per_second:
+  value: 100.0
+  source: "measured"
+  note: "Measured on llama-7b"
+
+wall_power_watts:
+  value: 150.0
+  source: "measured"
+  note: "Under full inference load"
+
+idle_power_watts:
+  value: 20.0
+  source: "measured"
+  note: "System idle"
+
+hardware_price_usd:
+  value: 5000.0
+  source: "spec_sheet"
+  note: "MSRP at launch"
+
+amortization_months:
+  value: 24
+  source: "estimated"
+  note: "Standard 2-year amortization"
+
+utilization:
+  value: 0.6
+  source: "estimated"
+  note: "Expected production utilization"
+
+power_price_per_kwh:
+  value: 0.15
+  source: "estimated"
+  note: "Local commercial rate"
+
+model_context_length:
+  value: 4096
+  source: "spec_sheet"
+  note: "Model context window"
+
+model_params_billions:
+  value: 7.0
+  source: "spec_sheet"
+  note: "7B parameter model"
+
+list_price_per_1m_input_tokens_usd:
+  value: 5.0
+  source: "vendor_claim"
+  note: "Published API pricing"
+
+list_price_per_1m_output_tokens_usd:
+  value: 15.0
+  source: "vendor_claim"
+  note: "Published API pricing"

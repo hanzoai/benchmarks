@@ -1,0 +1,66 @@
+# GB10 (NVIDIA GB10 Grace Blackwell Superchip) - inference economics config
+# Source: https://www.nvidia.com/en-us/data-center/grace-blackwell/
+# All values must have a source field. Unmeasured values are null with source "TODO: measure"
+
+name: "GB10"
+
+# Compute performance
+tokens_per_second:
+  value: null
+  source: "TODO: measure"
+  note: "Need measured tokens/s for target model on GB10"
+
+# Power
+wall_power_watts:
+  value: null
+  source: "TODO: measure"
+  note: "Need measured wall power under inference load"
+
+idle_power_watts:
+  value: null
+  source: "TODO: measure"
+  note: "Need measured idle power"
+
+# Hardware cost
+hardware_price_usd:
+  value: null
+  source: "TODO: measure"
+  note: "Need actual procurement price for GB10 system"
+
+# Operational
+amortization_months:
+  value: 24
+  source: "estimated"
+  note: "Standard 2-year amortization period"
+
+utilization:
+  value: 0.5
+  source: "estimated"
+  note: "Assumed 50% average utilization"
+
+power_price_per_kwh:
+  value: 0.12
+  source: "estimated"
+  note: "US average commercial electricity rate"
+
+# Model specifics
+model_context_length:
+  value: 8192
+  source: "estimated"
+  note: "Typical context window"
+
+model_params_billions:
+  value: null
+  source: "TODO: measure"
+  note: "Target model parameter count"
+
+# List price comparison (for validation)
+list_price_per_1m_input_tokens_usd:
+  value: null
+  source: "TODO: measure"
+  note: "Published API price per 1M input tokens"
+
+list_price_per_1m_output_tokens_usd:
+  value: null
+  source: "TODO: measure"
+  note: "Published API price per 1M output tokens"
