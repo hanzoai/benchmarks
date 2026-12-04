@@ -278,3 +278,17 @@ believed without being looked at.
 So the comparison baseline is stable, and every row in this suite that sets a
 number beside one of theirs is still setting it beside the number they publish
 today.
+
+## Code navigation & semantic RAG — what local tools publish
+
+Published claims from containerized local code RAG stacks (Qdrant + Ollama embeddings, v1.1.21):
+
+| Task | Without RAG (published) | With Containerized Local RAG (published) | Claimed speedup |
+|---|---|---|---|
+| Find authentication logic | "30-60s (read 10+ files)" | "2-3s (semantic search)" | 10–20× |
+| Understand function signature | "15-30s (grep + read)" | "1-2s (direct lookup)" | 15× |
+| Find all API endpoints | "60-120s (manual search)" | "3-5s (hybrid search)" | 20–40× |
+| Token footprint | "~15,000 tokens" | "~200 tokens" | "98% Token Savings" |
+
+Prerequisites published: 16 GB RAM minimum, 10 GB disk for models, Docker daemon for Qdrant, and local Ollama daemon (`phi3:medium`, `mxbai-embed-large`). Measured beside Hanzo native in `benchmarks/MEASURED.md`.
+

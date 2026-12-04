@@ -39,6 +39,7 @@ bash transport/run.sh               # what an agent pays per call, per transport
 bash self/run.sh                    # build it, boot it, ask each transport
 bash cipher/run.sh                  # write a value, look for it on the disk
 bash egress/run.sh                  # what leaves the machine
+python3 bench-agents/benchmark_rag_code_comparison.py [repo] # Agent code navigation & RAG acceleration
 ```
 
 `BENCH_JSON=out.json` on any lane writes its rows to a file as well as the

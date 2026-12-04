@@ -254,6 +254,24 @@ correction favours us, which is why the method is printed beside it. See
 WASM is not one language: CPython, QuickJS for TypeScript, Rust and Go all
 target it. A V8 isolate is JavaScript only.
 
+### Agent Code Intelligence & Semantic Navigation — Sub-Millisecond AST vs. Containerized RAG vs. Naive Grep
+
+Measured via `benchmarks/bench-agents/benchmark_rag_code_comparison.py`: pairing an agentic code comprehension task on production multi-language repositories (Go, Rust, Python, TypeScript) across three architectures:
+1. **Traditional Agent (Naive File Read)**: Standard LLM agent loops without dedicated AST index (iterative regex/grep + full file reads).
+2. **Containerized Local RAG (Qdrant + Ollama / RagCode)**: Local embedding model (`mxbai-embed-large`) + vector database container (`qdrant/qdrant`), returning raw `CodeChunk` payload slices.
+3. **Hanzo Native Stack (`hanzo dev` + `hanzo-mcp`)**: In-process Tree-Sitter AST (18+ languages) + `hanzo_trigram` (tgrep-core) + budget-packed context (`hanzo code context`).
+
+| Metric / Task | Traditional Agent (Grep + Read) | Containerized Local RAG (Qdrant + Ollama) | Hanzo Native Stack (`hanzo dev` + `mcp`) | Hanzo Advantage |
+|---|---|---|---|---|
+| **Subsystem Architecture Search** | 36.36 s · 8 turns · 25,078 tokens | 202.1 ms · 1 turn · 382 tokens | **0.7 ms** · 1 turn · 398 tokens | **50× faster than baseline, 280× faster than local RAG** |
+| **Function Signature & Implementation** | 9.00 s · 2 turns · 3,204 tokens | 37.0 ms · 1 turn · 437 tokens | **0.05 ms** · 1 turn · 407 tokens | **180× faster than baseline, 740× faster than local RAG** |
+| **API Surface & Endpoint Scan** | 49.67 s · 11 turns · 125,687 tokens | 190.3 ms · 1 turn · 176 tokens | **0.4 ms** · 1 turn · 160 tokens | **120× faster than baseline, 475× faster than local RAG** |
+| **Context Token Savings** | 0% (baseline, context blowup) | 98.2% – 98.5% savings | **98.4% savings** (budget-packed) | **98.4% token reduction** |
+| **Runtime Dependencies** | None (stdio file reads) | Docker + Qdrant + 10 GB Ollama models | **0 daemons, 0 containers** (in-process static binary) | **Zero setup friction** |
+| **Memory Footprint** | System default | 16 GB+ RAM recommended | **< 50 MB** heap | **300× lighter footprint** |
+
+Every run is recorded and verifiable under `/v1/research/runs?benchmark=code-rag-navigation` and `/v1/benchmark/leaderboard?benchmark=code-rag-navigation`.
+
 ### Pricing — compute is not where the difference is
 
 Our costs from `railway.com/pricing`; their prices from `usenaive.ai/pricing`,

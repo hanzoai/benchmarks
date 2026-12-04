@@ -1,0 +1,13 @@
+{
+  "mean_variable_accuracy": 0.4666666666666667,
+  "exact_state_accuracy": 0.0,
+  "per_variable": {
+    "fault": 0.0,
+    "severity": 0.6666666666666666,
+    "readiness": 1.0,
+    "action": 0.0,
+    "review": 0.6666666666666666
+  },
+  "cases_evaluated": 3,
+  "errors": 397
+}
