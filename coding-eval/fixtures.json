@@ -1,0 +1,19 @@
+{
+  "suite": "coding-eval-v1",
+  "seed": 8128,
+  "split": "synthetic-public",
+  "items": [
+    {"id":"dedup-01","task":"dedup","args":[[3,1,3,2,1]],"expected":[3,1,2]},
+    {"id":"dedup-02","task":"dedup","args":[[]],"expected":[]},
+    {"id":"dedup-03","task":"dedup","args":[[0,-1,0,-1,2]],"expected":[0,-1,2]},
+    {"id":"clamp-01","task":"clamp","args":[-5,0,10],"expected":0},
+    {"id":"clamp-02","task":"clamp","args":[25,0,10],"expected":10},
+    {"id":"clamp-03","task":"clamp","args":[4,0,10],"expected":4},
+    {"id":"normalize-01","task":"normalize","args":["  HeLLo\tWORLD  "],"expected":"hello world"},
+    {"id":"normalize-02","task":"normalize","args":[""],"expected":""},
+    {"id":"normalize-03","task":"normalize","args":["A\n\nB"],"expected":"a b"},
+    {"id":"prefix-01","task":"prefix_sums","args":[[2,-3,5]],"expected":[2,-1,4]},
+    {"id":"prefix-02","task":"prefix_sums","args":[[]],"expected":[]},
+    {"id":"prefix-03","task":"prefix_sums","args":[[0,4,-4]],"expected":[0,4,0]}
+  ]
+}

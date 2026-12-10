@@ -1,0 +1,46 @@
+name: Coding fixture conformance
+on:
+  pull_request:
+    paths:
+      - 'coding-eval/**'
+      - '.github/workflows/coding-eval.yml'
+  push:
+    paths:
+      - 'coding-eval/**'
+      - '.github/workflows/coding-eval.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: benchmarks
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: hanzoai/python-sdk
+          ref: aa08a54f559ffde0a5c5517286b9170786da0b16
+          path: sdk
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned native SDK sources
+        run: python -m pip install ./sdk/pkg/hanzo-login ./sdk/pkg/hanzo-research
+      - name: Require offline fixture and SDK wire tests
+        working-directory: benchmarks
+        env:
+          REQUIRE_HANZO_SDK: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python -m unittest discover -s coding-eval -v
+      - name: Generate local evidence and SDK plans (no upload)
+        working-directory: benchmarks
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python coding-eval/harness.py --candidate reference --out "$RUNNER_TEMP/reference.json" --sdk-plan "$RUNNER_TEMP/reference-plan.json"
+          python coding-eval/harness.py --candidate negative-control --out "$RUNNER_TEMP/negative.json" --sdk-plan "$RUNNER_TEMP/negative-plan.json"
