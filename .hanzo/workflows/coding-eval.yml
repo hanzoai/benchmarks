@@ -3,17 +3,17 @@ on:
   pull_request:
     paths:
       - 'coding-eval/**'
-      - '.github/workflows/coding-eval.yml'
+      - '.hanzo/workflows/coding-eval.yml'
   push:
     paths:
       - 'coding-eval/**'
-      - '.github/workflows/coding-eval.yml'
+      - '.hanzo/workflows/coding-eval.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   fixtures:
-    runs-on: ubuntu-latest
+    runs-on: linux-amd64
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
