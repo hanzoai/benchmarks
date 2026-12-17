@@ -13,6 +13,13 @@ with a control beside it. `fleet/` `goroutine/` `sandbox/` `cipher/` `egress/`
 what each one found are in **[MEASURED.md](MEASURED.md)**; what competitors
 publish, and where it was read from, is in **[naive.md](naive.md)**.
 
+**Sovereign Quasar Cloud fleet benchmarks (`2026-12-17 UTC`)** — live 5-node
+tri-brand Quasar PQ mesh (`v0.6.6`), native Explorer/AMM/DEX/Bridge APIs,
+local inference (`kai-2`/`zen7`), `hanzo-vm 2.1.0` KVM/Cloud Hypervisor
+measurements, `hanzoai/s3` NVMe/tmpfs/BFT-4 benchmarks, and `LP-0400` Keeper
+shadow qualification (with explicit held-cutover status) are recorded in
+**[FLEET-QUASAR-2026-12-17.md](FLEET-QUASAR-2026-12-17.md)**.
+
 **Load and scale** — `cloud/` Go property benchmarks, `k3s/` an integration
 harness that stands the real StatefulSet up, plus `bench-agents/`
 `bench-inference/` `bench-serialize/` `bench-blockchain/`. Written up in

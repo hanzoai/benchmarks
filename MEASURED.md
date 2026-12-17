@@ -197,10 +197,14 @@ other way, so it is not a defence, just the reason neither number settles it.
 
 **A checkpoint saves the disk, not the boot.** Starting from a 403 MB checkpoint
 costs 311 ms against a cold boot's 309 ms: no difference. `--from` hands a VM the
-filesystem an earlier run left behind and the kernel boots either way. Morph's
-"<250 ms" and E2B's "~1 s from pause" are MEMORY snapshots, a mechanism hanzo-vm
-does not have — so that row has no counterpart of ours, and pairing it with this
-one would claim the feature by borrowing its name.
+filesystem an earlier run left behind and the kernel boots either way. *(Update
+2026-12-17: `hanzo-vm 2.1.0` in `hanzoai/vm#8` and `#9` added hardware benchmarks
+and live Linux x86_64 Cloud Hypervisor memory snapshot restore: **177.6 ms** p50
+cold boot / **0.77 ms** in-place pause-resume on ARM64 Linux KVM, **250.4 ms**
+p50 cold boot / **38.9 ms** p50 memory snapshot restore on x86_64 Cloud
+Hypervisor, and **27.1 ms** ready after S3 hydrate. See
+[FLEET-QUASAR-2026-12-17.md](FLEET-QUASAR-2026-12-17.md) for the full 100-sample
+tables and host specs; the 2026-09-11 laptop baseline above is preserved verbatim.)*
 
 **The isolate row used to be the context row.** A `vm.createContext` makes a
 fresh global inside the isolate already running; it is cheap because it shares
