@@ -1,0 +1,708 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-18T22:33:16Z",
+  "host": {
+    "hostname": "dgx",
+    "os": "Linux",
+    "kernel": "7.0.0-1027-nvidia",
+    "arch": "aarch64",
+    "cpus": 20,
+    "cpu_model": "ARM Cortex-X925 (10c) + Cortex-A725 (10c) [NVIDIA GB10]",
+    "kvm_available": true
+  },
+  "guest_shape": {
+    "vcpus": 2,
+    "memory_mib": 1024,
+    "kernel_path": "/home/z/.hanzo/vm/Image",
+    "kernel_bytes": 9710080,
+    "rootfs_path": "/home/z/.hanzo/vm/rootfs.ext4",
+    "rootfs_virtual_bytes": 4294967296,
+    "guest_init": "/usr/bin/vm-guest (vsock port 1024)"
+  },
+  "versions": {
+    "hanzo_vm_commit": "608999dc96a3c55f05a30d17caf040b6c8f3e9f9",
+    "hanzo_kvm_commit": "952d75834a1f95c03fc021a78d5508e24353e7ab",
+    "cloud_hypervisor": "cloud-hypervisor v51.1",
+    "hanzo_kvm": "Hanzo KVM containerd shim (Rust): id: io.containerd.kvm.v2, version: 4.5.0, commit: 952d75834a1f95c03fc021a78d5508e24353e7ab"
+  },
+  "track_a_hanzo_container_and_vm": {
+    "vm_boot_benchmark": {
+      "metadata": {
+        "binary": "./target/release/hanzo-vm",
+        "version": "hanzo-vm 2.2.1",
+        "os": "Linux",
+        "kernel": "7.0.0-1027-nvidia",
+        "arch": "aarch64",
+        "cpu_count_host": 20,
+        "cpu_model": "aarch64",
+        "vm_cpus": 2,
+        "vm_memory_mib": 1024,
+        "vm_disk_mib": 4096,
+        "warmups": 3,
+        "runs": 25,
+        "pause_resume_runs": 10,
+        "command": "scripts/benchmark-boot.py --binary ./target/release/hanzo-vm --warmups 3 --runs 25 --pause-resume-runs 10 --cpus 2 --memory 1024 --json-out /tmp/track_a_vm_boot.json"
+      },
+      "summary": {
+        "cold": {
+          "count": 25,
+          "guest_ready_ms": {
+            "p50": 131.6,
+            "p95": 200.84,
+            "p99": 264.06,
+            "min": 49.1,
+            "max": 284.0
+          },
+          "command_done_ms": {
+            "p50": 156.0,
+            "p95": 212.4,
+            "p99": 273.17,
+            "min": 67.7,
+            "max": 292.3
+          },
+          "stop_reclaim_ms": {
+            "p50": 0.2,
+            "p95": 0.9,
+            "p99": 2.67,
+            "min": 0.1,
+            "max": 3.2
+          },
+          "wall_ms": {
+            "p50": 193.04,
+            "p95": 288.84,
+            "p99": 313.11,
+            "min": 88.04,
+            "max": 316.77
+          },
+          "peak_child_rss_bytes": {
+            "p50": 55685120.0,
+            "p95": 59798323.2,
+            "p99": 59981332.48,
+            "min": 53280768.0,
+            "max": 60018688.0
+          },
+          "capability": "supported",
+          "failed": 0
+        },
+        "disk_checkpoint_reboot": {
+          "count": 25,
+          "guest_ready_ms": {
+            "p50": 130.8,
+            "p95": 188.2,
+            "p99": 194.24,
+            "min": 85.3,
+            "max": 195.1
+          },
+          "command_done_ms": {
+            "p50": 142.0,
+            "p95": 193.78,
+            "p99": 210.84,
+            "min": 90.4,
+            "max": 215.4
+          },
+          "stop_reclaim_ms": {
+            "p50": 0.2,
+            "p95": 1.76,
+            "p99": 8.33,
+            "min": 0.1,
+            "max": 10.3
+          },
+          "wall_ms": {
+            "p50": 174.02,
+            "p95": 229.67,
+            "p99": 244.04,
+            "min": 128.02,
+            "max": 247.99
+          },
+          "peak_child_rss_bytes": {
+            "p50": 55963648.0,
+            "p95": 58062438.4,
+            "p99": 59495710.72,
+            "min": 55119872.0,
+            "max": 59944960.0
+          },
+          "capability": "supported",
+          "failed": 0
+        },
+        "memory_snapshot_restore": {
+          "capability": "unavailable",
+          "failed": 0
+        },
+        "in_place_pause_resume": {
+          "count": 10,
+          "guest_ready_ms": {
+            "p50": 11.77,
+            "p95": 44.52,
+            "p99": 62.14,
+            "min": 2.4,
+            "max": 66.54
+          },
+          "command_done_ms": {
+            "p50": 11.77,
+            "p95": 44.52,
+            "p99": 62.14,
+            "min": 2.4,
+            "max": 66.54
+          },
+          "stop_reclaim_ms": null,
+          "wall_ms": {
+            "p50": 11.77,
+            "p95": 44.52,
+            "p99": 62.14,
+            "min": 2.4,
+            "max": 66.54
+          },
+          "peak_child_rss_bytes": null,
+          "capability": "supported",
+          "failed": 0
+        }
+      }
+    },
+    "vm_live_proc_mem": {
+      "runs": 5,
+      "ready_vmrss_mib": {
+        "count": 5,
+        "p50": 52.23,
+        "p95": 52.32,
+        "p99": 52.32,
+        "min": 50.81,
+        "max": 52.32
+      },
+      "ready_vmhwm_mib": {
+        "count": 5,
+        "p50": 52.23,
+        "p95": 52.32,
+        "p99": 52.32,
+        "min": 50.81,
+        "max": 52.32
+      },
+      "post_exec_vmrss_mib": {
+        "count": 5,
+        "p50": 54.31,
+        "p95": 54.33,
+        "p99": 54.34,
+        "min": 52.85,
+        "max": 54.34
+      },
+      "post_exec_vmhwm_mib": {
+        "count": 5,
+        "p50": 54.31,
+        "p95": 54.33,
+        "p99": 54.34,
+        "min": 52.85,
+        "max": 54.34
+      }
+    },
+    "hanzo_container_pipeline_benchmark": {
+      "runtime": "hanzo-container",
+      "version": "2.2.1",
+      "vmm_backend": "vm-linux",
+      "arch": "aarch64",
+      "iterations": 50,
+      "oci_translate_and_validate": {
+        "count": 50,
+        "p50_ms": 0.007344000000000001,
+        "p95_ms": 0.014176,
+        "p99_ms": 0.020416,
+        "min_ms": 0.007152,
+        "max_ms": 0.020416
+      },
+      "measured_boot_sha384": {
+        "count": 50,
+        "p50_ms": 0.825945,
+        "p95_ms": 0.8992889999999999,
+        "p99_ms": 1.322862,
+        "min_ms": 0.798504,
+        "max_ms": 1.322862
+      },
+      "sealed_checkpoint_roundtrip": {
+        "count": 50,
+        "p50_ms": 0.163074,
+        "p95_ms": 1.070778,
+        "p99_ms": 19.841753,
+        "min_ms": 0.131185,
+        "max_ms": 19.841753
+      },
+      "simulated_pod_lifecycle": {
+        "count": 50,
+        "p50_ms": 0.810728,
+        "p95_ms": 2.565179,
+        "p99_ms": 20.298766,
+        "min_ms": 0.581318,
+        "max_ms": 20.298766
+      },
+      "capabilities": {
+        "runtime": "hanzo-container",
+        "version": "2.2.1",
+        "runtime_type": "io.containerd.kvm.v2",
+        "containerd_discovery_symlink": "containerd-shim-kvm-v2 -> hanzo-container",
+        "os": "linux",
+        "arch": "aarch64",
+        "vmm_backend": "vm-linux",
+        "virtualization_supported": true,
+        "exclusive_guest_cid": true,
+        "guest_auth": true,
+        "guest_image_generation": "hanzo-vm-guest-auth/2",
+        "measurement_algorithm": "sha384",
+        "transport": "unix-framed-v2",
+        "profiles": [
+          "pause",
+          "s3"
+        ],
+        "hip_1146": {
+          "cri_sandbox": true,
+          "multi_container_exec": true,
+          "virtio_fs_pvcs": true,
+          "cni_netns": true,
+          "guest_seccomp": true,
+          "measured_boot": true,
+          "exclusive_guest_cid": true,
+          "aes256_gcm_s3_suspend": true,
+          "memory_snapshot_restore": false,
+          "disk_checkpoint": true,
+          "forbidden_mount_rejection": true,
+          "annotation_stripping": true
+        }
+      }
+    }
+  },
+  "track_b_hanzo_kvm_and_cloud_hypervisor": {
+    "cloud_hypervisor_cold_ro_shared": {
+      "mode": "ro-shared",
+      "warmups": 3,
+      "runs": 25,
+      "failed": 0,
+      "guest_ready_ms": {
+        "count": 25,
+        "p50": 235.3,
+        "p95": 381.84,
+        "p99": 406.51,
+        "min": 142.07,
+        "max": 413.02
+      },
+      "wall_ms": {
+        "count": 25,
+        "p50": 281.46,
+        "p95": 434.56,
+        "p99": 484.37,
+        "min": 178.98,
+        "max": 497.7
+      },
+      "stop_reclaim_ms": {
+        "count": 25,
+        "p50": 40.48,
+        "p95": 82.8,
+        "p99": 130.87,
+        "min": 14.3,
+        "max": 145.53
+      },
+      "steady_vmrss_mib": {
+        "count": 25,
+        "p50": 55.53,
+        "p95": 57.55,
+        "p99": 59.08,
+        "min": 53.53,
+        "max": 59.56
+      },
+      "peak_vmhwm_mib": {
+        "count": 25,
+        "p50": 55.53,
+        "p95": 57.55,
+        "p99": 59.08,
+        "min": 53.53,
+        "max": 59.56
+      }
+    },
+    "cloud_hypervisor_cold_rw_presynced": {
+      "mode": "rw-presynced",
+      "warmups": 3,
+      "runs": 10,
+      "failed": 0,
+      "guest_ready_ms": {
+        "count": 10,
+        "p50": 352.37,
+        "p95": 473.39,
+        "p99": 479.19,
+        "min": 289.46,
+        "max": 480.64
+      },
+      "wall_ms": {
+        "count": 10,
+        "p50": 386.48,
+        "p95": 555.82,
+        "p99": 578.8,
+        "min": 308.89,
+        "max": 584.55
+      },
+      "stop_reclaim_ms": {
+        "count": 10,
+        "p50": 37.35,
+        "p95": 123.33,
+        "p99": 167.43,
+        "min": 12.99,
+        "max": 178.46
+      },
+      "steady_vmrss_mib": {
+        "count": 10,
+        "p50": 55.57,
+        "p95": 57.56,
+        "p99": 57.57,
+        "min": 51.95,
+        "max": 57.57
+      },
+      "peak_vmhwm_mib": {
+        "count": 10,
+        "p50": 55.57,
+        "p95": 57.56,
+        "p99": 57.57,
+        "min": 51.95,
+        "max": 57.57
+      }
+    },
+    "cloud_hypervisor_pause_resume_and_snapshot": {
+      "warmups": 3,
+      "runs": 10,
+      "pause_api_ms": {
+        "count": 10,
+        "p50": 2.2,
+        "p95": 24.35,
+        "p99": 30.92,
+        "min": 0.37,
+        "max": 32.56
+      },
+      "resume_api_ms": {
+        "count": 10,
+        "p50": 1.18,
+        "p95": 1.89,
+        "p99": 1.94,
+        "min": 0.16,
+        "max": 1.96
+      },
+      "pause_resume_vsock_probe_ms": {
+        "count": 10,
+        "p50": 4.35,
+        "p95": 26.73,
+        "p99": 32.4,
+        "min": 0.66,
+        "max": 33.82
+      },
+      "snapshot_arm64_probe": {
+        "supported": false,
+        "http_status": 500,
+        "response": "[\"Error from API\",\"The VM could not be snapshotted\",\"Cannot snapshot VM\",\"Failed to snapshot migratable component\",\"Could not get vCPU state GetAarchCoreRegister(Invalid argument (os error 22))\"]"
+      },
+      "rss_before_mib": {
+        "VmSize_mib": 1048.64,
+        "VmHWM_mib": 54.9,
+        "VmRSS_mib": 54.9,
+        "RssAnon_mib": 51.94,
+        "RssFile_mib": 0.03
+      },
+      "rss_after_mib": {
+        "VmSize_mib": 1048.64,
+        "VmHWM_mib": 55.02,
+        "VmRSS_mib": 55.02,
+        "RssAnon_mib": 52.0,
+        "RssFile_mib": 0.03
+      }
+    },
+    "hanzo_kvm_and_virtiofsd_overhead": {
+      "hanzo_kvm_version": {
+        "latency_ms": {
+          "count": 50,
+          "p50": 7.63,
+          "p95": 25.37,
+          "p99": 38.52,
+          "min": 2.79,
+          "max": 50.2
+        },
+        "peak_rss_mib": {
+          "count": 50,
+          "p50": 6.09,
+          "p95": 6.16,
+          "p99": 6.16,
+          "min": 5.97,
+          "max": 6.16
+        }
+      },
+      "hanzo_kvm_info": {
+        "latency_ms": {
+          "count": 50,
+          "p50": 6.7,
+          "p95": 35.76,
+          "p99": 36.86,
+          "min": 3.02,
+          "max": 37.03
+        },
+        "peak_rss_mib": {
+          "count": 50,
+          "p50": 6.33,
+          "p95": 6.34,
+          "p99": 6.34,
+          "min": 6.16,
+          "max": 6.34
+        }
+      },
+      "hanzo_kvm_config_verify_ms": {
+        "count": 20,
+        "p50": 81.24,
+        "p95": 115.32,
+        "p99": 200.61,
+        "min": 35.84,
+        "max": 221.93
+      },
+      "hanzo_container_capabilities": {
+        "latency_ms": {
+          "count": 50,
+          "p50": 4.78,
+          "p95": 22.47,
+          "p99": 31.89,
+          "min": 2.17,
+          "max": 38.27
+        },
+        "peak_rss_mib": {
+          "count": 50,
+          "p50": 2.87,
+          "p95": 2.89,
+          "p99": 2.89,
+          "min": 2.61,
+          "max": 2.89
+        }
+      },
+      "virtiofsd_idle_mem": {
+        "measured": true,
+        "VmSize_mib": 4.57,
+        "VmHWM_mib": 1.83,
+        "VmRSS_mib": 1.79,
+        "RssAnon_mib": 0.11,
+        "RssFile_mib": 0.01
+      }
+    }
+  },
+  "footprints": {
+    "hanzo_container_only": {
+      "hanzo_container_bytes": 1630136,
+      "hanzo_container_mib": 1.55,
+      "hanzo_vm_bytes": 5862240,
+      "hanzo_vm_mib": 5.59,
+      "combined_bytes": 7492376,
+      "combined_mib": 7.15
+    },
+    "hanzo_kvm_lean_clh": {
+      "hanzo_kvm_unstripped_bytes": 52500256,
+      "hanzo_kvm_unstripped_mib": 50.07,
+      "hanzo_kvm_stripped_bytes": 33582200,
+      "hanzo_kvm_stripped_mib": 32.03,
+      "cloud_hypervisor_bytes": 3731512,
+      "cloud_hypervisor_mib": 3.56,
+      "virtiofsd_bytes": 3166104,
+      "virtiofsd_mib": 3.02,
+      "lean_bundle_unstripped_bytes": 59397872,
+      "lean_bundle_unstripped_mib": 56.65,
+      "lean_bundle_stripped_bytes": 40479816,
+      "lean_bundle_stripped_mib": 38.6
+    },
+    "upstream_opt_kata": {
+      "containerd_shim_kata_v2_bytes": 43138864,
+      "containerd_shim_kata_v2_mib": 41.14,
+      "cloud_hypervisor_bytes": 3731512,
+      "cloud_hypervisor_mib": 3.56,
+      "firecracker_bytes": 3254360,
+      "firecracker_mib": 3.1,
+      "jailer_bytes": 1916808,
+      "jailer_mib": 1.83,
+      "openvmm_bytes": 428242632,
+      "openvmm_mib": 408.4,
+      "qemu_system_aarch64_bytes": 24740808,
+      "qemu_system_aarch64_mib": 23.59,
+      "qemu_system_aarch64_no_shared_fs_bytes": 24585592,
+      "qemu_system_aarch64_no_shared_fs_mib": 23.45,
+      "virtiofsd_bytes": 3166104,
+      "virtiofsd_mib": 3.02,
+      "nydusd_bytes": 17668104,
+      "nydusd_mib": 16.85,
+      "opt_kata_bin_bytes": 486471712,
+      "opt_kata_bin_mib": 463.94,
+      "opt_kata_runtime_rs_bytes": 43138864,
+      "opt_kata_runtime_rs_mib": 41.14,
+      "opt_kata_libexec_bytes": 20834208,
+      "opt_kata_libexec_mib": 19.87,
+      "opt_kata_total_bytes": 1813076664,
+      "opt_kata_total_mib": 1729.08
+    }
+  },
+  "hip1146_r9_scorecard": {
+    "schema_version": 1,
+    "generated_at_utc": "2026-12-18T22:33:33Z",
+    "mode": "direct-kvm-bakeoff-dgx-arm64",
+    "host": {
+      "os": "Linux",
+      "arch": "aarch64",
+      "kvm_present": true,
+      "hanzo_kvm_bin": null
+    },
+    "features": {
+      "hanzo_container": {
+        "cri_sandbox": true,
+        "multi_container_exec": true,
+        "virtio_fs_pvcs": true,
+        "cni_netns": true,
+        "guest_seccomp": true,
+        "measured_boot": true,
+        "exclusive_guest_cid": true,
+        "aes256_gcm_s3_suspend": true,
+        "memory_snapshot_restore": false,
+        "disk_checkpoint": true,
+        "forbidden_mount_rejection": true,
+        "annotation_stripping": true
+      },
+      "hanzo_kvm": {
+        "cri_sandbox": true,
+        "multi_container_exec": true,
+        "virtio_fs_pvcs": true,
+        "cni_netns": true,
+        "guest_seccomp": false,
+        "measured_boot": false,
+        "exclusive_guest_cid": false,
+        "aes256_gcm_s3_suspend": false,
+        "memory_snapshot_restore": false
+      }
+    },
+    "metrics": {
+      "hanzo_container": {
+        "cold_pod_boot_ms": {
+          "count": 25,
+          "p50_ms": 131.6,
+          "p95_ms": 200.84,
+          "p99_ms": 264.06
+        },
+        "snapshot_restore_ms": null,
+        "host_rss_mib": 52.23
+      },
+      "hanzo_kvm": {
+        "cold_pod_boot_ms": {
+          "count": 25,
+          "p50_ms": 235.3,
+          "p95_ms": 381.84,
+          "p99_ms": 406.51
+        },
+        "snapshot_restore_ms": null,
+        "host_rss_mib": 63.65
+      }
+    },
+    "pipeline_benchmark": {
+      "runtime": "hanzo-container",
+      "version": "2.2.1",
+      "vmm_backend": "vm-linux",
+      "arch": "aarch64",
+      "iterations": 50,
+      "oci_translate_and_validate": {
+        "count": 50,
+        "p50_ms": 0.007296,
+        "p95_ms": 0.007679999999999999,
+        "p99_ms": 0.007808000000000001,
+        "min_ms": 0.007168,
+        "max_ms": 0.007808000000000001
+      },
+      "measured_boot_sha384": {
+        "count": 50,
+        "p50_ms": 0.775864,
+        "p95_ms": 1.785825,
+        "p99_ms": 29.123508,
+        "min_ms": 0.744888,
+        "max_ms": 29.123508
+      },
+      "sealed_checkpoint_roundtrip": {
+        "count": 50,
+        "p50_ms": 0.339523,
+        "p95_ms": 10.747724,
+        "p99_ms": 32.155362,
+        "min_ms": 0.13921699999999998,
+        "max_ms": 32.155362
+      },
+      "simulated_pod_lifecycle": {
+        "count": 50,
+        "p50_ms": 1.286525,
+        "p95_ms": 11.265633000000001,
+        "p99_ms": 32.934712999999995,
+        "min_ms": 0.637286,
+        "max_ms": 32.934712999999995
+      },
+      "capabilities": {
+        "runtime": "hanzo-container",
+        "version": "2.2.1",
+        "runtime_type": "io.containerd.kvm.v2",
+        "containerd_discovery_symlink": "containerd-shim-kvm-v2 -> hanzo-container",
+        "os": "linux",
+        "arch": "aarch64",
+        "vmm_backend": "vm-linux",
+        "virtualization_supported": true,
+        "exclusive_guest_cid": true,
+        "guest_auth": true,
+        "guest_image_generation": "hanzo-vm-guest-auth/2",
+        "measurement_algorithm": "sha384",
+        "transport": "unix-framed-v2",
+        "profiles": [
+          "pause",
+          "s3"
+        ],
+        "hip_1146": {
+          "cri_sandbox": true,
+          "multi_container_exec": true,
+          "virtio_fs_pvcs": true,
+          "cni_netns": true,
+          "guest_seccomp": true,
+          "measured_boot": true,
+          "exclusive_guest_cid": true,
+          "aes256_gcm_s3_suspend": true,
+          "memory_snapshot_restore": false,
+          "disk_checkpoint": true,
+          "forbidden_mount_rejection": true,
+          "annotation_stripping": true
+        }
+      }
+    },
+    "gate": {
+      "verdict": "HOLD",
+      "retire_hanzo_kvm": false,
+      "feature_regressions": [],
+      "feature_superset_wins": [
+        "guest_seccomp",
+        "measured_boot",
+        "exclusive_guest_cid",
+        "aes256_gcm_s3_suspend"
+      ],
+      "checks": [
+        {
+          "id": "hip1146_feature_superset",
+          "passed": true,
+          "detail": "0 regressions; +4 superset capabilities (guest_seccomp, measured_boot, exclusive_guest_cid, aes256_gcm_s3_suspend)"
+        },
+        {
+          "id": "cold_pod_boot_latency",
+          "passed": false,
+          "detail": "hanzo-container p50/p95/p99=131.6/200.84/264.06ms (n=25) vs hanzo-kvm 235.3/381.84/406.51ms (n=25)"
+        },
+        {
+          "id": "snapshot_restore_latency",
+          "passed": true,
+          "detail": "snapshot restore not advertised on this arch (arm64 memory snapshot pending)"
+        },
+        {
+          "id": "host_rss_per_pod",
+          "passed": true,
+          "detail": "hanzo-container=52.2 MiB vs hanzo-kvm=63.6 MiB (0.82x, limit <= 1.10x)"
+        },
+        {
+          "id": "live_k3s_qualification",
+          "passed": false,
+          "detail": "pending live k3s containerd ttrpc qualification cohort (synthetic/dev receipts cannot retire hanzoai/kvm per HIP-1146 \u00a7R9)"
+        }
+      ],
+      "blockers": [
+        "Cold pod boot gate not met: hanzo-container p50/p95/p99=131.6/200.84/264.06ms (n=25) vs hanzo-kvm 235.3/381.84/406.51ms (n=25)",
+        "Live k3s RuntimeClass=kvm qualification cohort required before retiring hanzoai/kvm"
+      ]
+    }
+  }
+}
