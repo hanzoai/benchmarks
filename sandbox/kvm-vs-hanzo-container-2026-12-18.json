@@ -244,7 +244,9 @@
         "guest_auth": true,
         "guest_image_generation": "hanzo-vm-guest-auth/2",
         "measurement_algorithm": "sha384",
-        "transport": "unix-framed-v2",
+        "protocol": "zap-v1",
+        "transport": "zap+unix",
+        "guest_transport": "zap+vsock",
         "profiles": [
           "pause",
           "s3"
@@ -641,7 +643,9 @@
         "guest_auth": true,
         "guest_image_generation": "hanzo-vm-guest-auth/2",
         "measurement_algorithm": "sha384",
-        "transport": "unix-framed-v2",
+        "protocol": "zap-v1",
+        "transport": "zap+unix",
+        "guest_transport": "zap+vsock",
         "profiles": [
           "pause",
           "s3"
@@ -696,12 +700,12 @@
         {
           "id": "live_k3s_qualification",
           "passed": false,
-          "detail": "pending live k3s containerd ttrpc qualification cohort (synthetic/dev receipts cannot retire hanzoai/kvm per HIP-1146 \u00a7R9)"
+          "detail": "pending native ZAP runtime transport (zap+unix:// + zap+vsock://) + live k3s n >= 100 RuntimeClass=kvm qualification cohort (synthetic/dev receipts cannot retire hanzoai/kvm per HIP-1146 \u00a7R9)"
         }
       ],
       "blockers": [
         "Cold pod boot gate not met: hanzo-container p50/p95/p99=131.6/200.84/264.06ms (n=25) vs hanzo-kvm 235.3/381.84/406.51ms (n=25)",
-        "Live k3s RuntimeClass=kvm qualification cohort required before retiring hanzoai/kvm"
+        "Native ZAP runtime transport (zap+unix:// + zap+vsock://) + live k3s n >= 100 RuntimeClass=kvm qualification cohort required before retiring hanzoai/kvm"
       ]
     }
   }

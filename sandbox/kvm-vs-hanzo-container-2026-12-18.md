@@ -8,7 +8,7 @@
   - **WITH Kata fork:** `hanzoai/kvm` `main` @ `952d75834a` (`hanzo-kvm` `4.5.0` `runtime-rs` CLH-only release build + `/opt/kata/bin/cloud-hypervisor` `v51.1` + `/opt/kata/libexec/virtiofsd`)
   - **Upstream Kata baseline:** `/opt/kata` (`containerd-shim-kata-v2` + `cloud-hypervisor` + `firecracker` + `jailer` + `openvmm` + `qemu-system-aarch64*` + `nydusd` + `virtiofsd`)
 - **Raw JSON Receipt:** `/tmp/kvm_bakeoff_live.json`
-- **HIP-1146 §R9 Retirement Gate Verdict (`hanzoai/kvm`):** **`HOLD`** (native `vm-linux` beats Cloud Hypervisor on cold boot, teardown, host RSS, footprint, and security capabilities, but live containerd binary `ttrpc` wire integration and an `n >= 100` live k3s `RuntimeClass: kvm` qualification cohort are still required before retiring `hanzoai/kvm`).
+- **HIP-1146 §R9 Retirement Gate Verdict (`hanzoai/kvm`):** **`HOLD`** (native `vm-linux` beats Cloud Hypervisor on cold boot, teardown, host RSS, footprint, and security capabilities, and `hanzo-container` standardizes strictly on native ZAP binary framing (`zap-v1` over `zap+unix://` + `zap+vsock://`), but end-to-end live native ZAP runtime transport qualification and an `n >= 100` live k3s `RuntimeClass: kvm` cohort are still required before retiring `hanzoai/kvm`).
 
 ---
 
@@ -105,7 +105,7 @@ A Kata / `hanzo-kvm` Cloud Hypervisor pod runs **three** host processes per sand
 | Component | Startup Latency (p50 / p95 / p99) | Measured Host RSS (p50 / p95) | Notes |
 |---|---:|---:|---|
 | `hanzo-kvm --version` (`n=50`) | 7.63 / 25.37 / 38.52 ms | 6.09 / 6.16 MiB | `runtime-rs` CLH-only release |
-| `hanzo-kvm --info` (`n=50`, `HANZO_KVM_CONF_FILE=configuration-clh.toml`) | **6.70 / 35.76 / 36.86 ms** | **6.33 / 6.34 MiB** | Returns containerd `RuntimeInfo` protobuf; floor RSS (live long-running shim with tokio/ttrpc is higher) |
+| `hanzo-kvm --info` (`n=50`, `HANZO_KVM_CONF_FILE=configuration-clh.toml`) | **6.70 / 35.76 / 36.86 ms** | **6.33 / 6.34 MiB** | Returns containerd `RuntimeInfo` metadata; floor RSS (live long-running Kata `runtime-rs` shim with tokio runtime is higher) |
 | `hanzo/verify-config.py` (`configuration-clh.toml` + `config.d/{50,60,70}-*.toml`, `n=20`) | 81.24 / 115.32 / 200.61 ms | — | Validates merged drop-ins + RuntimeClass YAML |
 | `virtiofsd` (idle, `--sandbox=none`, `/proc/<pid>/status`) | — | **1.79 MiB** `VmRSS` / **1.83 MiB** `VmHWM` | Per-pod shared filesystem daemon (grows with cached dentries/inodes) |
 | **Combined `hanzo-kvm` 3-process pod RSS floor** | — | **≥ 63.65 MiB** (`55.53 + 6.33 + 1.79`) | Compare vs **52.23 MiB** single-process `hanzo-vm` (**−18%**) |
@@ -147,7 +147,7 @@ A Kata / `hanzo-kvm` Cloud Hypervisor pod runs **three** host processes per sand
 | **Snapshot / restore (ARM64)** | **Disk checkpoint reboot (130.8 ms p50)**; RAM snapshot pending | **NO** (`vm.snapshot` returns HTTP 500 `GetAarchCoreRegister(EINVAL)`) | **Superset Win (disk checkpoint)** |
 | **Host RSS per pod (2 vCPU / 1 GiB)** | **52.2 MiB** steady (single process) | **≥ 63.6 MiB** (CH + shim + `virtiofsd`) | **Win (−18% RSS)** |
 | **Binary / install footprint** | **1.55 MiB** (`hanzo-container`) / **7.15 MiB** (+`hanzo-vm`) | **38.6–56.7 MiB** lean CLH *(vs 525 MiB `/opt/kata` bins)* | **Win (25x–36x smaller than lean; 338x vs Kata)** |
-| **CRI / containerd `ttrpc` readiness** | **Partial** — all 17 Task RPCs implemented over `unix-framed-v2` JSON; **binary protobuf `ttrpc` wire layer not yet wired** | **YES** — production `containerd-shim` binary `ttrpc` + `--info` protobuf (`io.containerd.kvm.v2`) | **Gap (keeps `hanzo-kvm` active for now)** |
+| **Runtime / control-plane IPC transport** | **Native ZAP ONLY (`zap-v1`)** — all 18 Task RPCs (`State..Shutdown` + `Restore`) over 16-byte binary `ZAP\x01` framing (`zap+unix://` + `zap+vsock://`); live k3s cohort pending | Legacy `containerd-shim` wire stack (`io.containerd.kvm.v2` via Kata `runtime-rs` fork) | **Native ZAP implemented; live k3s qualification cohort pending** |
 | **Multi-container pod exec** | **YES** (`runtime.rs` `Exec` over `vm-proto` vsock, unit/integration tested; live containerd cohort pending) | **YES** (production `kata-agent` over vsock) | Parity in design; live k3s cohort pending for `hanzo-container` |
 | **virtio-fs PVC mounts** | **YES** (`oci.rs` mount classification + `vm-core` virtio-fs; live containerd PVC cohort pending) | **YES** (production `virtiofsd`) | Parity in design; live k3s PVC cohort pending |
 | **CNI netns / TAP wiring** | **YES** (`netns.rs` isolated netns validation, `hostNetwork` rejection, `hztap-<8hex>` TAP; live CNI cohort pending) | **YES** (`netns-rs` + `tcfilter` in production) | Parity in design; live CNI cohort pending |
@@ -169,11 +169,11 @@ Running `scripts/benchmark-hanzo-container-vs-kvm.py --hanzo-container-bin ./tar
 | `host_rss_per_pod` | **PASS** | `52.2 MiB` vs `63.6 MiB` (`0.82x`, well below `<= 1.10x` limit) |
 | `snapshot_restore_latency` | **PASS** | Both `n/a` for live RAM snapshot on ARM64 GB10 (`hanzo-container` adds disk checkpoint + AES-256-GCM S3) |
 | `cold_pod_boot_latency` | **HOLD** *(sample count)* | Latency **beats** `hanzo-kvm` across all percentiles (`131.6/200.8/264.1 ms` vs `235.3/381.8/406.5 ms`), but gate requires `n >= 100` matched live pod samples (this run used `n = 25`) |
-| `live_k3s_qualification` | **HOLD** | Pending live `k3s` / `containerd` binary `ttrpc` qualification cohort (`RuntimeClass: kvm`) with `0` failures |
+| `live_k3s_qualification` | **HOLD** | Pending native ZAP runtime transport (`zap+unix://` + `zap+vsock://`) + live `k3s` `n >= 100` `RuntimeClass: kvm` qualification cohort with `0` failures |
 
 ### Exact Remaining Items Before Dropping `hanzoai/kvm`
 
-1. **Wire containerd binary protobuf `ttrpc` server into `hanzo-container`** (`containerd-shim-protos` / `ttrpc` + `start` / `delete` / `--info` shim bootstrap contract) alongside the existing `unix-framed-v2` transport so stock `containerd` can spawn `containerd-shim-kvm-v2 -> hanzo-container` directly.
+1. **Complete live native ZAP runtime transport qualification (`zap+unix://` + `zap+vsock://`)**: validate `hanzo-container`'s `zap-v1` control-plane and guest vsock transport end-to-end under the live k3s node stack (`RuntimeClass: kvm`).
 2. **Verify end-to-end live `vm-core` execution inside `containerd`**: real CNI netns TAP attach, real `virtio-fs` PVC bind mount, multi-container `Exec`, and guest `Seccomp: 2` under live `k3s`.
 3. **Run the `n >= 100` live k3s `RuntimeClass: kvm` qualification cohort** (head-to-head on `dgx` ARM64 and an x86_64 node) with `0` failures and commit the signed JSON receipt to pass all 5 HIP-1146 §R9 gates (`PASS`).
 4. **Optional post-retirement enhancement**: Implement ARM64 KVM vCPU + GICv3 state serialization in `vm-linux` to unlock sub-50 ms live memory snapshot restore on ARM64 as well as x86_64.
