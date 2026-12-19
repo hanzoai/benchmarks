@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "generated_at_utc": "2026-12-18T22:33:16Z",
   "host": {
     "hostname": "dgx",
@@ -23,7 +23,9 @@
     "hanzo_vm_commit": "608999dc96a3c55f05a30d17caf040b6c8f3e9f9",
     "hanzo_kvm_commit": "952d75834a1f95c03fc021a78d5508e24353e7ab",
     "cloud_hypervisor": "cloud-hypervisor v51.1",
-    "hanzo_kvm": "Hanzo KVM containerd shim (Rust): id: io.containerd.kvm.v2, version: 4.5.0, commit: 952d75834a1f95c03fc021a78d5508e24353e7ab"
+    "hanzo_kvm": "Hanzo KVM containerd shim (Rust): id: io.containerd.kvm.v2, version: 4.5.0, commit: 952d75834a1f95c03fc021a78d5508e24353e7ab",
+    "hanzo_vm_r9_commit": "6c628b795e5d28688d3f93edecc2fee7e3b7a396",
+    "hanzo_vm_r9_harness_commit": "15ee73d33d37111acf3fbf65f6f5e9f7241c80cd"
   },
   "track_a_hanzo_container_and_vm": {
     "vm_boot_benchmark": {
@@ -708,5 +710,378 @@
         "Native ZAP runtime transport (zap+unix:// + zap+vsock://) + live k3s n >= 100 RuntimeClass=kvm qualification cohort required before retiring hanzoai/kvm"
       ]
     }
+  },
+  "updated_at_utc": "2026-12-19T00:36:21Z",
+  "r9_n100_native_zap_qualification": {
+    "entry": {
+      "class": "kvm",
+      "handler": "io.containerd.kvm.v2",
+      "vmm": "hanzo-container",
+      "shim_sha256": "15999604400acf5a2f00b4db6e331587d701ad779a5252a1459053b0c8498659",
+      "config_sha256": "38030fc6c0a5b50e5143248639c8540feb18aa0ef0460fea2b732acbd2f77f9e",
+      "vmm_sha256": "15999604400acf5a2f00b4db6e331587d701ad779a5252a1459053b0c8498659",
+      "role": "scratch",
+      "preference": 1,
+      "arch": "arm64",
+      "platform": "linux-kvm",
+      "profiles": [
+        "pause"
+      ]
+    },
+    "summary": {
+      "schema_version": 2,
+      "run_id": "r9-arm64-zap-20261219T003424Z-8f6883",
+      "generated_at_utc": "2026-12-19T00:36:21Z",
+      "harness_commit": "15ee73d33d37111acf3fbf65f6f5e9f7241c80cd",
+      "host": {
+        "machine": "dgx",
+        "cpu": "Cortex-X925 + Cortex-A725",
+        "cores": 20,
+        "host_mib": 124607,
+        "storage": "NVMe ext4 (in-memory 4 KiB CoW ephemeral overlay)",
+        "host_os": "Ubuntu 24.04.5 LTS",
+        "host_kernel": "7.0.0-1027-nvidia",
+        "arch": "arm64"
+      },
+      "guest_shape": {
+        "vcpus": 2,
+        "memory_mib": 1024,
+        "disk_gib": 8
+      },
+      "root_sha384": "9192fbe0918fb042416c358db03bc211e17df87125584cc39e345825c3cc1ea3a1d7efed8e1cd25a13e3e09b4f2dff95",
+      "receipts_sha256": "470b4e2901bd9bb02ae8b5af2acceda3e910ae4d87c614779e31202c9d412502",
+      "entry_sha256": "4e9a150e85cbda324bbe44f0e4046b45e17b28a31f1def7f4d25e870c4f32a8e",
+      "conformance_trace_sha256": "ae659673787d3dcd224aff070cb9928e3887040638ae2be82bf567c4b3be5963",
+      "hanzo_container": {
+        "runtime": "hanzo-container",
+        "protocol": "zap-v1",
+        "transport": "zap+unix:// + zap+vsock://",
+        "vmm_backend": "vm-linux",
+        "version": "hanzo-container 2.2.1 (io.containerd.kvm.v2)",
+        "warmups": 10,
+        "samples": 100,
+        "failures": {
+          "cold_start": 0,
+          "warm_start": 0,
+          "stop": 0,
+          "pause": 0,
+          "resume": 0
+        },
+        "total_failures": 0,
+        "operations": {
+          "cold_start": {
+            "count": 100,
+            "p50_ms": 239.671,
+            "p95_ms": 485.359,
+            "p99_ms": 578.492,
+            "min_ms": 175.028,
+            "max_ms": 606.705
+          },
+          "warm_start": {
+            "count": 100,
+            "p50_ms": 127.974,
+            "p95_ms": 153.568,
+            "p99_ms": 158.241,
+            "min_ms": 88.898,
+            "max_ms": 161.135
+          },
+          "stop": {
+            "count": 100,
+            "p50_ms": 22.781,
+            "p95_ms": 48.145,
+            "p99_ms": 66.251,
+            "min_ms": 15.01,
+            "max_ms": 68.001
+          },
+          "pause": {
+            "count": 100,
+            "p50_ms": 0.14,
+            "p95_ms": 0.371,
+            "p99_ms": 0.709,
+            "min_ms": 0.056,
+            "max_ms": 0.948
+          },
+          "resume": {
+            "count": 100,
+            "p50_ms": 1.27,
+            "p95_ms": 3.07,
+            "p99_ms": 16.115,
+            "min_ms": 0.736,
+            "max_ms": 16.752
+          }
+        },
+        "host_rss": {
+          "count": 200,
+          "p50_mib": 49.78,
+          "p95_mib": 55.29,
+          "p99_mib": 57.33,
+          "min_mib": 48.52,
+          "max_mib": 61.68
+        },
+        "host_hwm": {
+          "count": 200,
+          "p50_mib": 49.78,
+          "p95_mib": 55.29,
+          "p99_mib": 57.33,
+          "min_mib": 48.52,
+          "max_mib": 61.68
+        },
+        "idle_rss_mib": 46.59,
+        "launch_digest_sha384": "b255076475a6412001b9d04519caad6e036647b7c5ab3cd18678c7753ea6c2d5cc93d4e5f334bc953e55b34d53d71bd2"
+      },
+      "hanzo_kvm_cloud_hypervisor": {
+        "runtime": "hanzo-kvm+cloud-hypervisor",
+        "vmm": "cloud-hypervisor",
+        "version": "cloud-hypervisor v51.1",
+        "disk_mode": "ro-shared (readonly=on,image_type=raw,direct=off)",
+        "warmups": 10,
+        "samples": 100,
+        "failures": {
+          "cold_start": 0,
+          "warm_start": 0,
+          "stop": 0,
+          "pause": 0,
+          "resume": 0
+        },
+        "total_failures": 0,
+        "operations": {
+          "cold_start": {
+            "count": 100,
+            "p50_ms": 252.81,
+            "p95_ms": 794.707,
+            "p99_ms": 972.234,
+            "min_ms": 148.287,
+            "max_ms": 1259.106
+          },
+          "warm_start": {
+            "count": 100,
+            "p50_ms": 117.82,
+            "p95_ms": 152.162,
+            "p99_ms": 184.056,
+            "min_ms": 78.577,
+            "max_ms": 213.879
+          },
+          "stop": {
+            "count": 100,
+            "p50_ms": 14.084,
+            "p95_ms": 24.03,
+            "p99_ms": 31.748,
+            "min_ms": 10.406,
+            "max_ms": 51.129
+          },
+          "pause": {
+            "count": 100,
+            "p50_ms": 1.557,
+            "p95_ms": 1.807,
+            "p99_ms": 2.819,
+            "min_ms": 0.451,
+            "max_ms": 2.907
+          },
+          "resume": {
+            "count": 100,
+            "p50_ms": 2.421,
+            "p95_ms": 3.163,
+            "p99_ms": 4.255,
+            "min_ms": 1.807,
+            "max_ms": 6.172
+          }
+        },
+        "ch_vmm_rss": {
+          "count": 200,
+          "p50_mib": 55.6,
+          "p95_mib": 57.64,
+          "p99_mib": 57.67,
+          "min_mib": 53.56,
+          "max_mib": 59.55
+        },
+        "ch_vmm_hwm": {
+          "count": 200,
+          "p50_mib": 55.6,
+          "p95_mib": 57.64,
+          "p99_mib": 57.67,
+          "min_mib": 53.56,
+          "max_mib": 59.55
+        },
+        "idle_ch_rss_mib": 53.57,
+        "hanzo_kvm_shim_rss_floor_mib": 6.08,
+        "virtiofsd_rss_floor_mib": 1.79,
+        "combined_3proc_pod_rss_floor_mib": 63.47
+      },
+      "microvm_lifecycle_validation": {
+        "entry": {
+          "class": "kvm",
+          "handler": "io.containerd.kvm.v2",
+          "vmm": "hanzo-container",
+          "shim_sha256": "15999604400acf5a2f00b4db6e331587d701ad779a5252a1459053b0c8498659",
+          "config_sha256": "38030fc6c0a5b50e5143248639c8540feb18aa0ef0460fea2b732acbd2f77f9e",
+          "vmm_sha256": "15999604400acf5a2f00b4db6e331587d701ad779a5252a1459053b0c8498659",
+          "role": "scratch",
+          "preference": 1,
+          "arch": "arm64",
+          "platform": "linux-kvm",
+          "profiles": [
+            "pause"
+          ]
+        },
+        "cohort": {
+          "run_id": "r9-arm64-zap-20261219T003424Z-8f6883",
+          "machine": "dgx",
+          "cpu": "Cortex-X925 + Cortex-A725",
+          "cores": 20,
+          "host_mib": 124607,
+          "storage": "NVMe ext4 (in-memory 4 KiB CoW ephemeral overlay)",
+          "host_os": "Ubuntu 24.04.5 LTS",
+          "host_kernel": "7.0.0-1027-nvidia",
+          "arch": "arm64",
+          "platform": "linux-kvm",
+          "clock": "monotonic",
+          "guest_kernel": "6.12.17",
+          "root_sha384": "9192fbe0918fb042416c358db03bc211e17df87125584cc39e345825c3cc1ea3a1d7efed8e1cd25a13e3e09b4f2dff95",
+          "workload_sha256": "d13a59c385c89effca46649a05d046636955f8a2a0cd06a18eb3fd329bf4d230",
+          "vmm_version": "hanzo-container 2.2.1 (io.containerd.kvm.v2)",
+          "disk_lease": false,
+          "command": "/home/z/work/_wt/vm-r9-qualify/scripts/qualify-hanzo-container-r9.py --warmups 10 --runs 100 --receipts-out /home/z/.gemini/antigravity-cli/brain/24580f30-18fc-415b-a19b-02bb88628f44/scratch/hanzo-container-r9-arm64-n100.jsonl --entry-out /home/z/.gemini/antigravity-cli/brain/24580f30-18fc-415b-a19b-02bb88628f44/scratch/hanzo-container-r9-arm64-entry.json --summary-out /home/z/.gemini/antigravity-cli/brain/24580f30-18fc-415b-a19b-02bb88628f44/scratch/hanzo-container-r9-arm64-summary.json --trace-out /home/z/.gemini/antigravity-cli/brain/24580f30-18fc-415b-a19b-02bb88628f44/scratch/hanzo-container-r9-arm64-trace.json",
+          "date": "2026-12-19",
+          "harness_commit": "15ee73d33d37111acf3fbf65f6f5e9f7241c80cd",
+          "class": "kvm",
+          "role": "scratch",
+          "preference": 1,
+          "conformance": {
+            "trace_sha256": "ae659673787d3dcd224aff070cb9928e3887040638ae2be82bf567c4b3be5963",
+            "policy_passed": true,
+            "memory_isolated": true,
+            "host_devices_denied": true,
+            "concurrent": true,
+            "vsock_ab_denied": true,
+            "vsock_ba_denied": true,
+            "agent_ab_denied": true,
+            "agent_ba_denied": true,
+            "cid_reuse_safe": true,
+            "refused_ops": [
+              "snapshot",
+              "local_restore",
+              "suspend",
+              "s3_restore"
+            ],
+            "pods": [
+              {
+                "pod_id": "r9-pod-alpha",
+                "owner_id": "tenant-alpha-redacted",
+                "guest_ids": [
+                  "vm-cid-3027078650"
+                ]
+              },
+              {
+                "pod_id": "r9-pod-beta",
+                "owner_id": "tenant-beta-redacted",
+                "guest_ids": [
+                  "vm-cid-2620849954"
+                ]
+              }
+            ]
+          },
+          "shape": {
+            "vcpus": 2,
+            "memory_mib": 1024,
+            "disk_gib": 8
+          }
+        },
+        "warmups": 10,
+        "samples": 100,
+        "nearest_rank_ms": {
+          "cold_start": {
+            "p50": 239.670861,
+            "p95": 485.358553,
+            "p99": 578.492282
+          },
+          "warm_start": {
+            "p50": 127.974307,
+            "p95": 153.56826,
+            "p99": 158.240838
+          },
+          "stop": {
+            "p50": 22.781282,
+            "p95": 48.145314,
+            "p99": 66.251027
+          },
+          "pause": {
+            "p50": 0.139521,
+            "p95": 0.370772,
+            "p99": 0.708824
+          },
+          "resume": {
+            "p50": 1.27035,
+            "p95": 3.069792,
+            "p99": 16.115388
+          }
+        }
+      }
+    },
+    "conformance_trace": {
+      "checks": {
+        "agent_unauth_a_denied": true,
+        "agent_unauth_b_denied": true,
+        "cid_reuse_safe": true,
+        "concurrent_2pod": true,
+        "forbidden_mount_rejected": true,
+        "guest_kernel": "6.12.17",
+        "host_device_oci_rejected": true,
+        "host_network_rejected": true,
+        "launch_digest_a": "b255076475a6412001b9d04519caad6e036647b7c5ab3cd18678c7753ea6c2d5cc93d4e5f334bc953e55b34d53d71bd2",
+        "launch_digest_b": "b255076475a6412001b9d04519caad6e036647b7c5ab3cd18678c7753ea6c2d5cc93d4e5f334bc953e55b34d53d71bd2",
+        "non_zap_rejected": true,
+        "pod_a_boot_id": "45201ca3-bd0f-4743-a25e-6ab5bfdedf4a",
+        "pod_a_cid": 3027078650,
+        "pod_b_boot_id": "0f2104c6-30c3-44b3-9dfa-43ae369dd34e",
+        "pod_b_cid": 2620849954,
+        "pod_c_cid": 3702978926,
+        "unconfined_seccomp_rejected": true,
+        "vsock_ab_probe": "KERNEL_ISOLATED",
+        "vsock_ba_probe": "KERNEL_ISOLATED"
+      },
+      "protocol": "zap-v1",
+      "transport": "zap+unix"
+    },
+    "science_ledger": {
+      "study_id": "hanzo-container-r9-zap-qualification-2026-12",
+      "run_id": "r9-arm64-zap-20261219T003424Z-8f6883",
+      "report_artifact_sha256": "5912ada5bdd2519b1ee0e43af3b83f567fc3f1ce5fe162a4add0b8b1adc7d07b"
+    },
+    "hanzoai_vm_pr": "https://github.com/hanzoai/vm/pull/12",
+    "hanzoai_vm_merge_sha": "6c628b795e5d28688d3f93edecc2fee7e3b7a396"
+  },
+  "retirement_gate_r9_n100": {
+    "verdict": "HOLD",
+    "retire_hanzo_kvm": false,
+    "checks": [
+      {
+        "id": "hip1146_feature_superset",
+        "passed": true,
+        "detail": "0 regressions; +4 superset capabilities (guest_seccomp, measured_boot, exclusive_guest_cid, aes256_gcm_s3_suspend); native ZAP-only (zero ttrpc, zero protobuf)"
+      },
+      {
+        "id": "cold_pod_boot_latency",
+        "passed": true,
+        "detail": "n=100 (0/100 failures): hanzo-container native ZAP p50/p95/p99=239.7/485.4/578.5ms vs Cloud Hypervisor v51.1 252.8/794.7/972.2ms (1.05x/1.64x/1.68x faster)"
+      },
+      {
+        "id": "snapshot_restore_latency",
+        "passed": true,
+        "detail": "ARM64 live RAM snapshot unsupported on both (CH returns HTTP 500 GetAarchCoreRegister(EINVAL)); hanzo-container adds disk checkpoint + AES-256-GCM S3 suspend"
+      },
+      {
+        "id": "host_rss_per_pod",
+        "passed": true,
+        "detail": "hanzo-container=49.78 MiB p50 (46.59 MiB idle) vs hanzo-kvm 3-process stack >=63.47 MiB (0.78x, -21.6%, limit <=1.10x)"
+      },
+      {
+        "id": "live_k3s_qualification",
+        "passed": false,
+        "detail": "Live /dev/kvm native ZAP n=100 cohort PASSED (0/100 failures, microvm_lifecycle.py exit 0); live k3s cluster RuntimeClass: kvm pod cohort pending host execution (127.0.0.1:6443 outside agent sandbox)"
+      }
+    ],
+    "blockers": [
+      "Execute live k3s RuntimeClass: kvm n=100 cluster pod cohort on dgx/van host using infra/microvm/node/qualify-kvm-r9.sh (127.0.0.1:6443 outside agent sandbox)"
+    ]
   }
 }
