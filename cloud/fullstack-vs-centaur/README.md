@@ -31,9 +31,9 @@ CLIENT_NODE=<arm64-client-node> SERVER_NODE=<amd64-server-node> bash gateways/ha
 
 See [`gateways/README.md`](../../gateways/README.md) for the driver invocation and teardown command.
 
-## Scope Boundary (Complete Centaur Deployment)
+## Complete Centaur (`v2026.12.18`, 12 Containers) vs. Complete Hanzo (9 Containers)
 
-During live deployment in an isolated namespace, `centaur-api-rs` completed all 56 PostgreSQL/pgvector migrations (`DATABASE_TEXT_SEARCH=postgres`) and failed closed at startup because `centaur-sandbox-agent-k8s` hard-requires the cluster-scoped `sandboxes.agents.x-k8s.io` CRD and controller. To avoid cluster-wide production impact, this dataset measures the maximal namespace-scoped 4-container Centaur stack (`pgvector:pg16` + `centaur-proxy-sync` + `centaur-token-broker` + `centaur-iron-proxy`). A separate **Complete Centaur deployment** dataset with the full API/sandbox plane will be linked here once run.
+The follow-on complete deployment comparison—installing all 4 `agents.x-k8s.io` CRDs, `agent-sandbox-controller`, `centaur-api-rs` (73 Postgres migrations), `onepassword-connect`, `proxy-sync`, `token-broker`, and `iron-proxy` against the 9-container Hanzo Complete stack under the same `4 vCPU / 4 GiB` total stack cap—is published in [`complete/README.md`](complete/README.md) with raw JSON ([`complete/data/full-centaur-vs-full-hanzo.json`](complete/data/full-centaur-vs-full-hanzo.json)) and portable Go harness ([`complete/harness/`](complete/harness/)).
 
 ## Submitting Results
 

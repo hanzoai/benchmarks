@@ -6,6 +6,8 @@ Cross-node switched-LAN benchmark comparing **Hanzo Egress** and **Hanzo Full St
 - **Committed Datasets:**
   - [`data/ai-gateway-competitors.json`](data/ai-gateway-competitors.json) — Suite A/B baseline (`v1.9.9` / `sha-7e34f3f2d`, paced Workload 1, `2026-12-19T09:18:16Z`)
   - [`data/fullstack-pooled-v1.9.10.json`](data/fullstack-pooled-v1.9.10.json) — Post-fix `v1.9.10` pooled Pure-PQ mTLS 1.3 (paced Workload 1 + unpaced Workload 2 saturation ceiling, `2026-12-19T10:27:49Z`)
+  - [`frameend-ablation/`](frameend-ablation/README.md) — 6-step `FrameEnd` ablation (`c1_original` through `c6_complete`, `10 × 20 s` trials, `0` errors)
+  - [`egress-production/`](egress-production/README.md) — Unmodified production `hanzoai/egress@8243872d` (`/v1/route/` `852.8k tok/s` = `93.0%` parity with relay harness, `/v1/relay` `578.5k`, `inflightWho=16` `429`)
 
 ## Hardware & Testbed
 
