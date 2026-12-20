@@ -1,0 +1,723 @@
+{
+  "benchmark_id": "bench-100-agents-centaur-vs-hanzo-2026-12-20",
+  "timestamp_utc": "2026-12-20T08:39:04Z",
+  "study": "vertical-agentic-cloud-vs-oss-2026-12",
+  "topology": {
+    "sut_host": "x86_64 physical host (29 allocatable vCPU, 100.55 GiB allocatable RAM, 250 max pods, CPU-only, zero GPU touch)",
+    "client_host": "ARM64 physical host (20 allocatable vCPU, 117.7 GiB allocatable RAM, CPU-only)",
+    "network": "Switched physical LAN (cross-node); sequential single-stack execution",
+    "live_llm_backend": {
+      "endpoint": "https://api.hanzo.ai/v1/chat/completions",
+      "model": "zen7-flash",
+      "preflight_note": "Primary fallback selected after alternate model returned HTTP 503 providers_exhausted at preflight; exact same model, prompt, max_tokens=32, and stream=true used for both arms",
+      "prompt": "Summarize Raft consensus in 20 words.",
+      "max_tokens": 32,
+      "stream": true
+    },
+    "ram_sampling": "kubelet /stats/summary cgroup rssBytes and workingSetBytes (steady snapshot + 1 Hz peak loop during concurrent wave)",
+    "stack_caps": {
+      "centaur_arm_a": "Generous uncapped scheduling envelope up to 32 GiB safety stop (per-sandbox limit 1000m/1Gi, per-proxy limit 500m/256Mi, control plane ~5 vCPU / 4.8 GiB) so Centaur scales naturally to N=100 without artificial starvation",
+      "hanzo_arm_b": "Strict 16 vCPU / 16 GiB total cap across 3 containers (ingress 4000m/2Gi, cloud-core 8000m/12Gi, egress 4000m/2Gi) \u2014 tighter than Centaur's 32 GiB envelope"
+    }
+  },
+  "arms": {
+    "arm_a_centaur": {
+      "version": "Paradigm Centaur v2026.12.18 (git 252da02335ce, chart 0.1.247)",
+      "architecture": "O(N) per-session Sandbox CR (centaur-agent, 3.15 GiB compressed OCI) + paired iron-proxy Deployment/Pod/Service + 3 NetworkPolicies per session; ParadeDB Postgres 16 + api-rs + proxy-sync (x2) + token-broker + workflow-discovery + slackbotv2 + agent-sandbox-controller (2 namespaces, 4 CRDs, 3 ClusterRoles)",
+      "chart_workarounds_applied": [
+        "postgres emptyDir volume patched when persistence.enabled=false",
+        "postgres appArmorProfile: Unconfined + runAsUser: 999 + PGDATA subdir + startupProbe on Linux 7.0",
+        "slackbotv2 command set to sleep infinity (avoids CrashLoopBackOff without live Slack token while preserving container slot/footprint)",
+        "ironProxy.secretSource=env with codex.customProviders pointing to https://api.hanzo.ai/v1"
+      ],
+      "k8s_objects_at_n100": {
+        "namespaces": 2,
+        "pods": 208,
+        "sandboxes_crd": 100,
+        "deployments": 105,
+        "replicasets": 105,
+        "services": 106,
+        "network_policies": 315,
+        "configmaps": 2,
+        "crds": 4,
+        "cluster_roles": 3,
+        "cluster_role_bindings": 1,
+        "total_objects": 849
+      },
+      "teardown_n100_sec": 245.0,
+      "teardown_note": "Deleting 100 Sandbox CRs + 208 pods + 315 NetworkPolicies exceeded 180s namespace timeout and required explicit CRD deletion to release terminating namespace",
+      "marginal_rss_mib_per_agent_delta": 40.15,
+      "marginal_ws_mib_per_agent_delta": 67.38,
+      "marginal_rss_mib_per_agent_ols": 40.0134,
+      "marginal_ws_mib_per_agent_ols": 66.6686,
+      "scales": [
+        {
+          "n": 0,
+          "pods": 8,
+          "ready_pods": 8,
+          "pending_pods": 0,
+          "containers": 8,
+          "oom_killed": 0,
+          "restarts": 2,
+          "steady_rss_mib": 227.46,
+          "steady_ws_mib": 315.36,
+          "peak_rss_mib": 227.46,
+          "peak_ws_mib": 315.36,
+          "by_role_mem": {
+            "control_plane": {
+              "pods": 8,
+              "rss_mib": 227.46,
+              "working_set_mib": 315.36
+            }
+          },
+          "wave_spawn_sec": 0.0,
+          "cumulative_spawn_sec": 0.0,
+          "turns": null
+        },
+        {
+          "n": 1,
+          "pods": 10,
+          "ready_pods": 10,
+          "pending_pods": 0,
+          "containers": 10,
+          "oom_killed": 0,
+          "restarts": 2,
+          "steady_rss_mib": 251.93,
+          "steady_ws_mib": 384.97,
+          "peak_rss_mib": 272.34,
+          "peak_ws_mib": 492.42,
+          "by_role_mem": {
+            "control_plane": {
+              "pods": 8,
+              "rss_mib": 230.89,
+              "working_set_mib": 320.35
+            },
+            "iron_proxy": {
+              "pods": 1,
+              "rss_mib": 6.72,
+              "working_set_mib": 7.33
+            },
+            "centaur_agent": {
+              "pods": 1,
+              "rss_mib": 14.33,
+              "working_set_mib": 57.29
+            }
+          },
+          "wave_spawn_sec": 19.55,
+          "cumulative_spawn_sec": 19.55,
+          "turns": {
+            "n": 1,
+            "bootstrap_ms": 0,
+            "wall_total_ms": 3169.67,
+            "http_200_ok": 1,
+            "verified_full_streams": 1,
+            "verified_full_rate_pct": 100.0,
+            "upstream_1chunk_sse_errors": 0,
+            "upstream_http_errors": 0,
+            "error_breakdown": {},
+            "ttft_p50_ms": 757.83,
+            "ttft_p95_ms": 757.83,
+            "ttft_p99_ms": 757.83,
+            "e2e_p50_ms": 3169.55,
+            "e2e_p95_ms": 3169.55,
+            "e2e_p99_ms": 3169.55,
+            "raw_ttft_p50_ms": 757.83,
+            "raw_ttft_p99_ms": 757.83,
+            "raw_e2e_p50_ms": 3169.55,
+            "raw_e2e_p99_ms": 3169.55,
+            "tls_curves": [
+              "X25519MLKEM768"
+            ]
+          }
+        },
+        {
+          "n": 10,
+          "pods": 28,
+          "ready_pods": 28,
+          "pending_pods": 0,
+          "containers": 28,
+          "oom_killed": 0,
+          "restarts": 2,
+          "steady_rss_mib": 650.8,
+          "steady_ws_mib": 1140.98,
+          "peak_rss_mib": 676.24,
+          "peak_ws_mib": 1162.62,
+          "by_role_mem": {
+            "centaur_agent": {
+              "pods": 10,
+              "rss_mib": 268.02,
+              "working_set_mib": 652.84
+            },
+            "iron_proxy": {
+              "pods": 10,
+              "rss_mib": 125.44,
+              "working_set_mib": 139.91
+            },
+            "control_plane": {
+              "pods": 8,
+              "rss_mib": 257.34,
+              "working_set_mib": 348.23
+            }
+          },
+          "wave_spawn_sec": 18.55,
+          "cumulative_spawn_sec": 38.1,
+          "turns": {
+            "n": 10,
+            "bootstrap_ms": 0,
+            "wall_total_ms": 2634.81,
+            "http_200_ok": 10,
+            "verified_full_streams": 10,
+            "verified_full_rate_pct": 100.0,
+            "upstream_1chunk_sse_errors": 0,
+            "upstream_http_errors": 0,
+            "error_breakdown": {},
+            "ttft_p50_ms": 874.44,
+            "ttft_p95_ms": 1021.92,
+            "ttft_p99_ms": 1058.77,
+            "e2e_p50_ms": 1412.73,
+            "e2e_p95_ms": 2281.77,
+            "e2e_p99_ms": 2563.94,
+            "raw_ttft_p50_ms": 874.44,
+            "raw_ttft_p99_ms": 1058.77,
+            "raw_e2e_p50_ms": 1412.73,
+            "raw_e2e_p99_ms": 2563.94,
+            "tls_curves": [
+              "X25519MLKEM768"
+            ]
+          }
+        },
+        {
+          "n": 25,
+          "pods": 58,
+          "ready_pods": 58,
+          "pending_pods": 0,
+          "containers": 58,
+          "oom_killed": 0,
+          "restarts": 6,
+          "steady_rss_mib": 1199.31,
+          "steady_ws_mib": 2044.04,
+          "peak_rss_mib": 1284.76,
+          "peak_ws_mib": 2197.05,
+          "by_role_mem": {
+            "centaur_agent": {
+              "pods": 25,
+              "rss_mib": 600.22,
+              "working_set_mib": 1320.39
+            },
+            "control_plane": {
+              "pods": 8,
+              "rss_mib": 282.78,
+              "working_set_mib": 375.43
+            },
+            "iron_proxy": {
+              "pods": 25,
+              "rss_mib": 316.31,
+              "working_set_mib": 348.23
+            }
+          },
+          "wave_spawn_sec": 55.08,
+          "cumulative_spawn_sec": 93.18,
+          "turns": {
+            "n": 25,
+            "bootstrap_ms": 0,
+            "wall_total_ms": 35715.41,
+            "http_200_ok": 25,
+            "verified_full_streams": 25,
+            "verified_full_rate_pct": 100.0,
+            "upstream_1chunk_sse_errors": 0,
+            "upstream_http_errors": 0,
+            "error_breakdown": {},
+            "ttft_p50_ms": 1636.11,
+            "ttft_p95_ms": 35015.56,
+            "ttft_p99_ms": 35121.47,
+            "e2e_p50_ms": 2319.66,
+            "e2e_p95_ms": 35215.28,
+            "e2e_p99_ms": 35596.83,
+            "raw_ttft_p50_ms": 1636.11,
+            "raw_ttft_p99_ms": 35121.47,
+            "raw_e2e_p50_ms": 2319.66,
+            "raw_e2e_p99_ms": 35596.83,
+            "tls_curves": [
+              "X25519MLKEM768"
+            ]
+          }
+        },
+        {
+          "n": 50,
+          "pods": 108,
+          "ready_pods": 108,
+          "pending_pods": 0,
+          "containers": 108,
+          "oom_killed": 0,
+          "restarts": 14,
+          "steady_rss_mib": 2140.65,
+          "steady_ws_mib": 3623.11,
+          "peak_rss_mib": 2259.56,
+          "peak_ws_mib": 3832.48,
+          "by_role_mem": {
+            "centaur_agent": {
+              "pods": 50,
+              "rss_mib": 1213.91,
+              "working_set_mib": 2544.46
+            },
+            "iron_proxy": {
+              "pods": 50,
+              "rss_mib": 630.12,
+              "working_set_mib": 688.07
+            },
+            "control_plane": {
+              "pods": 8,
+              "rss_mib": 296.62,
+              "working_set_mib": 390.58
+            }
+          },
+          "wave_spawn_sec": 48.7,
+          "cumulative_spawn_sec": 141.88,
+          "turns": {
+            "n": 50,
+            "bootstrap_ms": 0,
+            "wall_total_ms": 8495.9,
+            "http_200_ok": 50,
+            "verified_full_streams": 50,
+            "verified_full_rate_pct": 100.0,
+            "upstream_1chunk_sse_errors": 0,
+            "upstream_http_errors": 0,
+            "error_breakdown": {},
+            "ttft_p50_ms": 1520.39,
+            "ttft_p95_ms": 7246.34,
+            "ttft_p99_ms": 7869.01,
+            "e2e_p50_ms": 2011.21,
+            "e2e_p95_ms": 7704.62,
+            "e2e_p99_ms": 8436.32,
+            "raw_ttft_p50_ms": 1520.39,
+            "raw_ttft_p99_ms": 7869.01,
+            "raw_e2e_p50_ms": 2011.21,
+            "raw_e2e_p99_ms": 8436.32,
+            "tls_curves": [
+              "X25519MLKEM768"
+            ]
+          }
+        },
+        {
+          "n": 100,
+          "pods": 208,
+          "ready_pods": 208,
+          "pending_pods": 0,
+          "containers": 208,
+          "oom_killed": 0,
+          "restarts": 92,
+          "steady_rss_mib": 4171.93,
+          "steady_ws_mib": 6955.02,
+          "peak_rss_mib": 4242.02,
+          "peak_ws_mib": 7053.29,
+          "by_role_mem": {
+            "iron_proxy": {
+              "pods": 100,
+              "rss_mib": 1248.59,
+              "working_set_mib": 1352.73
+            },
+            "control_plane": {
+              "pods": 8,
+              "rss_mib": 375.81,
+              "working_set_mib": 472.82
+            },
+            "centaur_agent": {
+              "pods": 100,
+              "rss_mib": 2547.53,
+              "working_set_mib": 5129.46
+            }
+          },
+          "wave_spawn_sec": 135.45,
+          "cumulative_spawn_sec": 277.33,
+          "turns": {
+            "n": 100,
+            "bootstrap_ms": 0,
+            "wall_total_ms": 31189.01,
+            "http_200_ok": 55,
+            "verified_full_streams": 54,
+            "verified_full_rate_pct": 54.0,
+            "upstream_1chunk_sse_errors": 1,
+            "upstream_http_errors": 45,
+            "error_breakdown": {
+              "HTTP_503": 43,
+              "HTTP_429": 2,
+              "HTTP_200_1CHUNK_SSE_ERR": 1
+            },
+            "ttft_p50_ms": 2102.73,
+            "ttft_p95_ms": 6711.89,
+            "ttft_p99_ms": 6755.0,
+            "e2e_p50_ms": 3616.09,
+            "e2e_p95_ms": 7107.31,
+            "e2e_p99_ms": 8145.68,
+            "raw_ttft_p50_ms": 2115.04,
+            "raw_ttft_p99_ms": 17989.78,
+            "raw_e2e_p50_ms": 3644.02,
+            "raw_e2e_p99_ms": 18822.78,
+            "tls_curves": [
+              "X25519MLKEM768"
+            ]
+          }
+        }
+      ]
+    },
+    "arm_b_hanzo_3c": {
+      "version": "Hanzo 3-Container Core (hanzo-ingress v1.10.32 + hanzo-cloud cmd/cloud-core v1.801.707 + unmodified hanzo-egress @570620a)",
+      "architecture": "O(1) constant 3 containers across N=0..100: Edge TLS 1.3 X25519MLKEM768 (classical rejected fail-closed) -> hanzo-ingress -> Pure-PQ mTLS 1.3 ZAP (MLKEM1024 + ML-DSA-65) -> hanzo-cloud (embedded SQLite IAM/Base/AI) + hanzo-egress (strict FIPS 204 MLDSA65 JWT verify across 100 isolated tenant/agent principals, CAP_IPC_LOCK mlockall(), readOnlyRootFilesystem=true, PQ-age KMS sealing over zap+pq://, SSE response scrubbing, JSONL audit)",
+      "security_proofs": {
+        "classical_tls_rejected_fail_closed": true,
+        "egress_vmlck_kb": 1298964,
+        "plaintext_provider_keys_in_ingress_or_cloud_env": 0,
+        "egress_audit_log_lines": 187,
+        "jwt_algorithm": "FIPS 204 MLDSA65 (strict Pure-PQ; classical RS256/ES256 rejected fail-closed)"
+      },
+      "k8s_objects_at_n100": {
+        "namespaces": 1,
+        "pods": 3,
+        "sandboxes_crd": 0,
+        "deployments": 0,
+        "replicasets": 0,
+        "services": 3,
+        "network_policies": 0,
+        "configmaps": 4,
+        "crds": 0,
+        "cluster_roles": 0,
+        "cluster_role_bindings": 0,
+        "total_objects": 10
+      },
+      "teardown_n100_sec": 5.0,
+      "marginal_rss_mib_per_agent_delta": 0.88,
+      "marginal_ws_mib_per_agent_delta": 0.89,
+      "marginal_rss_mib_per_agent_ols": 0.8807,
+      "marginal_ws_mib_per_agent_ols": 0.8981,
+      "scales": [
+        {
+          "n": 0,
+          "pods": 3,
+          "ready_pods": 3,
+          "pending_pods": 0,
+          "containers": 3,
+          "oom_killed": 0,
+          "restarts": 0,
+          "steady_rss_mib": 193.49,
+          "steady_ws_mib": 230.15,
+          "peak_rss_mib": 193.49,
+          "peak_ws_mib": 230.15,
+          "by_role_mem": {
+            "hanzo_ingress": {
+              "pods": 1,
+              "rss_mib": 14.43,
+              "working_set_mib": 17.31
+            },
+            "hanzo_cloud": {
+              "pods": 1,
+              "rss_mib": 91.35,
+              "working_set_mib": 124.41
+            },
+            "hanzo_egress": {
+              "pods": 1,
+              "rss_mib": 87.71,
+              "working_set_mib": 88.43
+            }
+          },
+          "bootstrap_ms": 0.0,
+          "turns": null
+        },
+        {
+          "n": 1,
+          "pods": 3,
+          "ready_pods": 3,
+          "pending_pods": 0,
+          "containers": 3,
+          "oom_killed": 0,
+          "restarts": 0,
+          "steady_rss_mib": 193.61,
+          "steady_ws_mib": 230.52,
+          "peak_rss_mib": 193.61,
+          "peak_ws_mib": 230.52,
+          "by_role_mem": {
+            "hanzo_egress": {
+              "pods": 1,
+              "rss_mib": 87.71,
+              "working_set_mib": 88.43
+            },
+            "hanzo_ingress": {
+              "pods": 1,
+              "rss_mib": 14.55,
+              "working_set_mib": 17.68
+            },
+            "hanzo_cloud": {
+              "pods": 1,
+              "rss_mib": 91.35,
+              "working_set_mib": 124.41
+            }
+          },
+          "bootstrap_ms": 1.17,
+          "turns": {
+            "n": 1,
+            "bootstrap_ms": 1.17,
+            "wall_total_ms": 3913.44,
+            "http_200_ok": 1,
+            "verified_full_streams": 1,
+            "verified_full_rate_pct": 100.0,
+            "upstream_1chunk_sse_errors": 0,
+            "upstream_http_errors": 0,
+            "error_breakdown": {},
+            "ttft_p50_ms": 3648.47,
+            "ttft_p95_ms": 3648.47,
+            "ttft_p99_ms": 3648.47,
+            "e2e_p50_ms": 3913.35,
+            "e2e_p95_ms": 3913.35,
+            "e2e_p99_ms": 3913.35,
+            "raw_ttft_p50_ms": 3648.47,
+            "raw_ttft_p99_ms": 3648.47,
+            "raw_e2e_p50_ms": 3913.35,
+            "raw_e2e_p99_ms": 3913.35,
+            "tls_curves": [
+              "X25519MLKEM768"
+            ]
+          }
+        },
+        {
+          "n": 10,
+          "pods": 3,
+          "ready_pods": 3,
+          "pending_pods": 0,
+          "containers": 3,
+          "oom_killed": 0,
+          "restarts": 0,
+          "steady_rss_mib": 201.2,
+          "steady_ws_mib": 237.95,
+          "peak_rss_mib": 201.2,
+          "peak_ws_mib": 237.95,
+          "by_role_mem": {
+            "hanzo_cloud": {
+              "pods": 1,
+              "rss_mib": 91.35,
+              "working_set_mib": 124.41
+            },
+            "hanzo_ingress": {
+              "pods": 1,
+              "rss_mib": 18.13,
+              "working_set_mib": 21.06
+            },
+            "hanzo_egress": {
+              "pods": 1,
+              "rss_mib": 91.71,
+              "working_set_mib": 92.47
+            }
+          },
+          "bootstrap_ms": 3.85,
+          "turns": {
+            "n": 10,
+            "bootstrap_ms": 3.85,
+            "wall_total_ms": 10553.09,
+            "http_200_ok": 10,
+            "verified_full_streams": 10,
+            "verified_full_rate_pct": 100.0,
+            "upstream_1chunk_sse_errors": 0,
+            "upstream_http_errors": 0,
+            "error_breakdown": {},
+            "ttft_p50_ms": 1974.09,
+            "ttft_p95_ms": 8208.55,
+            "ttft_p99_ms": 9494.61,
+            "e2e_p50_ms": 2465.11,
+            "e2e_p95_ms": 8873.77,
+            "e2e_p99_ms": 10217.07,
+            "raw_ttft_p50_ms": 1974.09,
+            "raw_ttft_p99_ms": 9494.61,
+            "raw_e2e_p50_ms": 2465.11,
+            "raw_e2e_p99_ms": 10217.07,
+            "tls_curves": [
+              "X25519MLKEM768"
+            ]
+          }
+        },
+        {
+          "n": 25,
+          "pods": 3,
+          "ready_pods": 3,
+          "pending_pods": 0,
+          "containers": 3,
+          "oom_killed": 0,
+          "restarts": 0,
+          "steady_rss_mib": 205.46,
+          "steady_ws_mib": 242.37,
+          "peak_rss_mib": 205.46,
+          "peak_ws_mib": 242.37,
+          "by_role_mem": {
+            "hanzo_egress": {
+              "pods": 1,
+              "rss_mib": 91.71,
+              "working_set_mib": 92.47
+            },
+            "hanzo_cloud": {
+              "pods": 1,
+              "rss_mib": 91.35,
+              "working_set_mib": 124.41
+            },
+            "hanzo_ingress": {
+              "pods": 1,
+              "rss_mib": 22.4,
+              "working_set_mib": 25.48
+            }
+          },
+          "bootstrap_ms": 33.24,
+          "turns": {
+            "n": 25,
+            "bootstrap_ms": 33.24,
+            "wall_total_ms": 5185.68,
+            "http_200_ok": 25,
+            "verified_full_streams": 25,
+            "verified_full_rate_pct": 100.0,
+            "upstream_1chunk_sse_errors": 0,
+            "upstream_http_errors": 0,
+            "error_breakdown": {},
+            "ttft_p50_ms": 1340.99,
+            "ttft_p95_ms": 4151.93,
+            "ttft_p99_ms": 4438.32,
+            "e2e_p50_ms": 1834.44,
+            "e2e_p95_ms": 4607.53,
+            "e2e_p99_ms": 5051.01,
+            "raw_ttft_p50_ms": 1340.99,
+            "raw_ttft_p99_ms": 4438.32,
+            "raw_e2e_p50_ms": 1834.44,
+            "raw_e2e_p99_ms": 5051.01,
+            "tls_curves": [
+              "X25519MLKEM768"
+            ]
+          }
+        },
+        {
+          "n": 50,
+          "pods": 3,
+          "ready_pods": 3,
+          "pending_pods": 0,
+          "containers": 3,
+          "oom_killed": 0,
+          "restarts": 0,
+          "steady_rss_mib": 233.25,
+          "steady_ws_mib": 271.14,
+          "peak_rss_mib": 233.24,
+          "peak_ws_mib": 271.39,
+          "by_role_mem": {
+            "hanzo_ingress": {
+              "pods": 1,
+              "rss_mib": 29.93,
+              "working_set_mib": 33.54
+            },
+            "hanzo_egress": {
+              "pods": 1,
+              "rss_mib": 111.96,
+              "working_set_mib": 113.18
+            },
+            "hanzo_cloud": {
+              "pods": 1,
+              "rss_mib": 91.35,
+              "working_set_mib": 124.67
+            }
+          },
+          "bootstrap_ms": 11.47,
+          "turns": {
+            "n": 50,
+            "bootstrap_ms": 11.47,
+            "wall_total_ms": 9569.19,
+            "http_200_ok": 50,
+            "verified_full_streams": 50,
+            "verified_full_rate_pct": 100.0,
+            "upstream_1chunk_sse_errors": 0,
+            "upstream_http_errors": 0,
+            "error_breakdown": {},
+            "ttft_p50_ms": 2712.05,
+            "ttft_p95_ms": 7196.33,
+            "ttft_p99_ms": 8016.02,
+            "e2e_p50_ms": 3155.78,
+            "e2e_p95_ms": 8011.56,
+            "e2e_p99_ms": 9080.9,
+            "raw_ttft_p50_ms": 2712.05,
+            "raw_ttft_p99_ms": 8016.02,
+            "raw_e2e_p50_ms": 3155.79,
+            "raw_e2e_p99_ms": 9080.9,
+            "tls_curves": [
+              "X25519MLKEM768"
+            ]
+          }
+        },
+        {
+          "n": 100,
+          "pods": 3,
+          "ready_pods": 3,
+          "pending_pods": 0,
+          "containers": 3,
+          "oom_killed": 0,
+          "restarts": 0,
+          "steady_rss_mib": 281.2,
+          "steady_ws_mib": 316.24,
+          "peak_rss_mib": 281.2,
+          "peak_ws_mib": 319.49,
+          "by_role_mem": {
+            "hanzo_egress": {
+              "pods": 1,
+              "rss_mib": 148.28,
+              "working_set_mib": 149.24
+            },
+            "hanzo_ingress": {
+              "pods": 1,
+              "rss_mib": 41.56,
+              "working_set_mib": 42.58
+            },
+            "hanzo_cloud": {
+              "pods": 1,
+              "rss_mib": 91.36,
+              "working_set_mib": 124.41
+            }
+          },
+          "bootstrap_ms": 30.15,
+          "turns": {
+            "n": 100,
+            "bootstrap_ms": 30.15,
+            "wall_total_ms": 39130.86,
+            "http_200_ok": 96,
+            "verified_full_streams": 44,
+            "verified_full_rate_pct": 44.0,
+            "upstream_1chunk_sse_errors": 52,
+            "upstream_http_errors": 4,
+            "error_breakdown": {
+              "HTTP_503": 4,
+              "HTTP_200_1CHUNK_SSE_ERR": 52
+            },
+            "ttft_p50_ms": 2539.4,
+            "ttft_p95_ms": 6251.12,
+            "ttft_p99_ms": 11990.36,
+            "e2e_p50_ms": 5982.24,
+            "e2e_p95_ms": 6751.21,
+            "e2e_p99_ms": 14119.66,
+            "raw_ttft_p50_ms": 33235.96,
+            "raw_ttft_p99_ms": 39003.46,
+            "raw_e2e_p50_ms": 33235.96,
+            "raw_e2e_p99_ms": 39003.46,
+            "tls_curves": [
+              "X25519MLKEM768"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "headline_ratios_at_n100": {
+    "pod_reduction_x": 69.33,
+    "k8s_object_reduction_x": 84.9,
+    "peak_rss_reduction_x": 15.09,
+    "peak_ws_reduction_x": 22.08,
+    "marginal_rss_per_agent_reduction_x": 45.62,
+    "marginal_ws_per_agent_reduction_x": 75.71,
+    "bootstrap_speedup_n1_x": 16709.4,
+    "bootstrap_speedup_n100_wave_x": 4492.5,
+    "bootstrap_speedup_n100_cumulative_x": 9198.3
+  },
+  "science_run_ids": {
+    "study": "vertical-agentic-cloud-vs-oss-2026-12",
+    "centaur_v2026_12_18": "vac-20261220-100agents-centaur-v2026-12-18",
+    "hanzo_3c_pure_pq_zap": "vac-20261220-100agents-hanzo-3c-pq-zap",
+    "verified_via_get": true
+  }
+}

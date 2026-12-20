@@ -1,0 +1,5137 @@
+{
+  "experiment": "paper-exp-s3-optimized",
+  "timestamp_utc": "2026-12-20T10:10:29Z",
+  "pr": "https://github.com/hanzoai/s3/pull/89",
+  "hanzo_s3_commit": "abecf3bb9ba3f5a6b06b3ae9523a4930489abe57",
+  "baseline_commit": "689399b (hanzoai/s3 v1.0.50)",
+  "optimizations": [
+    "zap-proto.io/go v1.9.7 -> v1.9.10 with zero-copy CallDirect / ListenCallPurePQ and buffer-ownership cloning on internal control-plane RPC handlers",
+    "adaptiveStripedConn (4-lane default): pins sequential C=1 calls to lane 0 for warm TCP CWND and stripes concurrent C>=2 calls across 4 Pure-PQ mTLS 1.3 (MLKEM1024+ML-DSA-65) lanes",
+    "Leader-election group-commit batcher in s3/filer/luxdb coalescing concurrent InsertEntry/DeleteEntry/KvPut/KvDelete into one durable database.Batch (full SyncWAL durability preserved)",
+    "In-process colocated Filer, Master & Volume bridges eliminating loopback TCP/HTTP serialization",
+    "Exact 4 KiB inline threshold fix (<= SmallFileLimit), striped [1024]sync.Mutex key locks, coherent knownDirs + BucketMutationGen + 32 MiB sharded entryCache, 384 MiB sharded immutable fidChunkCache, prefix-seeking ListObjects, safe FID batch prefetching"
+  ],
+  "verification": {
+    "go_test_race_packages": [
+      "hanzo.ai/s3/s3/filer/luxdb",
+      "hanzo.ai/s3/s3/filer",
+      "hanzo.ai/s3/s3/pb/...",
+      "hanzo.ai/s3/s3/operation",
+      "hanzo.ai/s3/s3/svc/filer",
+      "hanzo.ai/s3/s3/svc/object",
+      "hanzo.ai/s3/s3/s3api (TestZAP_HTTP_CrossCompatibility_MultiChunk_AndRange, TestZAP_S3IAM_PerBucketAuthorizationParity)"
+    ],
+    "go_test_packages": [
+      "hanzo.ai/s3/s3/command"
+    ],
+    "cross_compile_targets": [
+      "linux/amd64",
+      "linux/arm64",
+      "darwin/arm64",
+      "windows/amd64"
+    ]
+  },
+  "security": {
+    "cipher_suite": "TLS_AES_128_GCM_SHA256",
+    "curve": "MLKEM1024",
+    "lanes": 4,
+    "peer_sig_alg": "ML-DSA-65",
+    "plaintext_rejected": true,
+    "tls_version": "TLS 1.3"
+  },
+  "cross_compat_9000": {
+    "4096B": {
+      "etag": "63acdbefaecd0cea0c43a960804293e6",
+      "etag_match": true,
+      "sha256_match": true,
+      "status": 200
+    },
+    "4194304B": {
+      "etag": "99027d3677e2a84d23fca466fa22cc16",
+      "etag_match": true,
+      "sha256_match": true,
+      "status": 200
+    },
+    "65536B": {
+      "etag": "c412603528bc50cf45d687ab9da09d54",
+      "etag_match": true,
+      "sha256_match": true,
+      "status": 200
+    }
+  },
+  "local_17cell_before_after": [
+    {
+      "cell": "PUT_4096B_C1",
+      "label": "4 KiB PUT C=1",
+      "before_ops": 330.0,
+      "after_ops": 1763.0,
+      "speedup_x": 5.34,
+      "errors": 0
+    },
+    {
+      "cell": "PUT_4096B_C16",
+      "label": "4 KiB PUT C=16",
+      "before_ops": 290.5,
+      "after_ops": 4619.0,
+      "speedup_x": 15.9,
+      "errors": 0
+    },
+    {
+      "cell": "PUT_4096B_C64",
+      "label": "4 KiB PUT C=64",
+      "before_ops": 1268.0,
+      "after_ops": 7400.0,
+      "speedup_x": 5.84,
+      "errors": 0
+    },
+    {
+      "cell": "PUT_65536B_C1",
+      "label": "64 KiB PUT C=1",
+      "before_ops": 144.0,
+      "after_ops": 410.0,
+      "speedup_x": 2.84,
+      "errors": 0
+    },
+    {
+      "cell": "PUT_65536B_C16",
+      "label": "64 KiB PUT C=16",
+      "before_ops": 810.0,
+      "after_ops": 2812.0,
+      "speedup_x": 3.47,
+      "errors": 0
+    },
+    {
+      "cell": "PUT_65536B_C64",
+      "label": "64 KiB PUT C=64",
+      "before_ops": 980.0,
+      "after_ops": 7433.0,
+      "speedup_x": 7.59,
+      "before_p99_ms": 270.5,
+      "after_p99_ms": 19.5,
+      "errors": 0
+    },
+    {
+      "cell": "GET_4096B_C1",
+      "label": "4 KiB GET C=1",
+      "before_ops": 1124.0,
+      "after_ops": 9806.0,
+      "speedup_x": 8.72,
+      "errors": 0
+    },
+    {
+      "cell": "GET_4096B_C16",
+      "label": "4 KiB GET C=16",
+      "before_ops": 7073.0,
+      "after_ops": 54038.0,
+      "speedup_x": 7.64,
+      "errors": 0
+    },
+    {
+      "cell": "GET_4096B_C64",
+      "label": "4 KiB GET C=64",
+      "before_ops": 9415.0,
+      "after_ops": 83163.0,
+      "speedup_x": 8.83,
+      "errors": 0
+    },
+    {
+      "cell": "GET_65536B_C1",
+      "label": "64 KiB GET C=1",
+      "before_ops": 672.0,
+      "after_ops": 4775.0,
+      "speedup_x": 7.11,
+      "errors": 0
+    },
+    {
+      "cell": "GET_65536B_C16",
+      "label": "64 KiB GET C=16",
+      "before_ops": 3890.0,
+      "after_ops": 23535.0,
+      "speedup_x": 6.05,
+      "errors": 0
+    },
+    {
+      "cell": "GET_65536B_C64",
+      "label": "64 KiB GET C=64",
+      "before_ops": 4093.0,
+      "after_ops": 25549.0,
+      "speedup_x": 6.24,
+      "errors": 0
+    },
+    {
+      "cell": "STAT_C1",
+      "label": "STAT C=1",
+      "before_ops": 2821.0,
+      "after_ops": 9963.0,
+      "speedup_x": 3.53,
+      "errors": 0
+    },
+    {
+      "cell": "STAT_C16",
+      "label": "STAT C=16",
+      "before_ops": 10781.0,
+      "after_ops": 64709.0,
+      "speedup_x": 6.0,
+      "errors": 0
+    },
+    {
+      "cell": "STAT_C64",
+      "label": "STAT C=64",
+      "before_ops": 14166.0,
+      "after_ops": 93695.0,
+      "speedup_x": 6.61,
+      "errors": 0
+    },
+    {
+      "cell": "LIST_C1",
+      "label": "LIST C=1",
+      "before_ops": 154.0,
+      "after_ops": 1920.0,
+      "speedup_x": 12.48,
+      "errors": 0
+    },
+    {
+      "cell": "LIST_C16",
+      "label": "LIST C=16",
+      "before_ops": 576.0,
+      "after_ops": 5539.0,
+      "speedup_x": 9.61,
+      "errors": 0
+    }
+  ],
+  "crosshost_read_metadata_n3_paired": {
+    "GET_4096B_C1": {
+      "label": "4 KiB GET C=1",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 516.1528,
+          "std": 149.1194,
+          "ci95": 370.4372,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 1.9693,
+          "std": 0.985,
+          "ci95": 2.447,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 4.8497,
+          "std": 0.7347,
+          "ci95": 1.8251,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 2.0162,
+          "std": 0.5825,
+          "ci95": 1.447,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 11.0068,
+          "std": 0.0009,
+          "ci95": 0.0023,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 337.0389,
+          "std": 47.4075,
+          "ci95": 117.7681,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 2.5377,
+          "std": 0.3814,
+          "ci95": 0.9474,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 6.6667,
+          "std": 0.7708,
+          "ci95": 1.9147,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 1.3166,
+          "std": 0.1852,
+          "ci95": 0.46,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 156.0212,
+          "std": 0.0026,
+          "ci95": 0.0065,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "ratio_hanzo_vs_minio": 1.53
+    },
+    "GET_4096B_C16": {
+      "label": "4 KiB GET C=16",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 5009.7119,
+          "std": 1646.4465,
+          "ci95": 4090.0447,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 3.3117,
+          "std": 1.2336,
+          "ci95": 3.0646,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 7.169,
+          "std": 2.0062,
+          "ci95": 4.9838,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 19.5692,
+          "std": 6.4314,
+          "ci95": 15.9767,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 11.007,
+          "std": 0.0009,
+          "ci95": 0.0023,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 4577.4841,
+          "std": 269.5063,
+          "ci95": 669.498,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 3.187,
+          "std": 0.2754,
+          "ci95": 0.6842,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 7.6087,
+          "std": 1.2781,
+          "ci95": 3.1749,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 17.8808,
+          "std": 1.0528,
+          "ci95": 2.6152,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 156.0198,
+          "std": 0.0025,
+          "ci95": 0.0063,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "ratio_hanzo_vs_minio": 1.09
+    },
+    "GET_4096B_C64": {
+      "label": "4 KiB GET C=64",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 16991.8745,
+          "std": 3501.1396,
+          "ci95": 8697.4084,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 3.6753,
+          "std": 0.9983,
+          "ci95": 2.4799,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 8.3737,
+          "std": 2.0894,
+          "ci95": 5.1904,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 66.3745,
+          "std": 13.6763,
+          "ci95": 33.9743,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 11.0079,
+          "std": 0.0006,
+          "ci95": 0.0016,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 6738.0658,
+          "std": 457.081,
+          "ci95": 1135.4647,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 8.427,
+          "std": 0.4453,
+          "ci95": 1.1062,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 26.9293,
+          "std": 3.2879,
+          "ci95": 8.1676,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 26.3206,
+          "std": 1.7855,
+          "ci95": 4.4354,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 156.9834,
+          "std": 0.0197,
+          "ci95": 0.0489,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "ratio_hanzo_vs_minio": 2.52
+    },
+    "GET_65536B_C1": {
+      "label": "64 KiB GET C=1",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 292.6035,
+          "std": 83.3874,
+          "ci95": 207.148,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 3.396,
+          "std": 1.3469,
+          "ci95": 3.3459,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 7.5837,
+          "std": 3.4288,
+          "ci95": 8.5178,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 18.2877,
+          "std": 5.2117,
+          "ci95": 12.9467,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 11.0426,
+          "std": 0.0034,
+          "ci95": 0.0084,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 247.058,
+          "std": 16.5625,
+          "ci95": 41.1439,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 3.551,
+          "std": 0.3407,
+          "ci95": 0.8465,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 8.864,
+          "std": 2.0778,
+          "ci95": 5.1615,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 15.4411,
+          "std": 1.0352,
+          "ci95": 2.5715,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 163.0974,
+          "std": 0.0014,
+          "ci95": 0.0034,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "ratio_hanzo_vs_minio": 1.18
+    },
+    "GET_65536B_C16": {
+      "label": "64 KiB GET C=16",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 1519.3863,
+          "std": 108.5582,
+          "ci95": 269.6766,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 10.3717,
+          "std": 0.9723,
+          "ci95": 2.4154,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 17.1197,
+          "std": 4.6908,
+          "ci95": 11.6528,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 94.9616,
+          "std": 6.7849,
+          "ci95": 16.8548,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 11.057,
+          "std": 0.0055,
+          "ci95": 0.0136,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 1602.4704,
+          "std": 43.7248,
+          "ci95": 108.6197,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 9.876,
+          "std": 0.1213,
+          "ci95": 0.3014,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 16.049,
+          "std": 0.5892,
+          "ci95": 1.4637,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 100.1544,
+          "std": 2.7328,
+          "ci95": 6.7887,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 163.777,
+          "std": 0.5786,
+          "ci95": 1.4372,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "ratio_hanzo_vs_minio": 0.95
+    },
+    "GET_65536B_C64": {
+      "label": "64 KiB GET C=64",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 1617.7755,
+          "std": 30.0255,
+          "ci95": 74.5882,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 35.2117,
+          "std": 4.4252,
+          "ci95": 10.993,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 83.229,
+          "std": 21.8046,
+          "ci95": 54.1662,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 101.111,
+          "std": 1.8766,
+          "ci95": 4.6618,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 11.0729,
+          "std": 0.0104,
+          "ci95": 0.0259,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 1604.1939,
+          "std": 67.1052,
+          "ci95": 166.7004,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 37.544,
+          "std": 1.6179,
+          "ci95": 4.0192,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 111.2457,
+          "std": 13.7324,
+          "ci95": 34.1136,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 100.2621,
+          "std": 4.1941,
+          "ci95": 10.4188,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 164.0869,
+          "std": 0.003,
+          "ci95": 0.0073,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "ratio_hanzo_vs_minio": 1.01
+    },
+    "GET_4194304B_C1": {
+      "label": "4 MiB GET C=1",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 17.6926,
+          "std": 2.5,
+          "ci95": 6.2103,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 54.9443,
+          "std": 8.52,
+          "ci95": 21.1652,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 83.8783,
+          "std": 16.7548,
+          "ci95": 41.6216,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 70.7703,
+          "std": 9.9998,
+          "ci95": 24.8412,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 13.0155,
+          "std": 0.2829,
+          "ci95": 0.7029,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 16.6768,
+          "std": 5.5809,
+          "ci95": 13.8638,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 51.3367,
+          "std": 9.464,
+          "ci95": 23.5102,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 116.6097,
+          "std": 66.9589,
+          "ci95": 166.337,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 66.7072,
+          "std": 22.3234,
+          "ci95": 55.455,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 185.2863,
+          "std": 2.4086,
+          "ci95": 5.9834,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "ratio_hanzo_vs_minio": 1.06
+    },
+    "GET_4194304B_C16": {
+      "label": "4 MiB GET C=16",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 25.4691,
+          "std": 0.5415,
+          "ci95": 1.3451,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 609.6307,
+          "std": 4.6282,
+          "ci95": 11.4971,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 862.429,
+          "std": 65.5077,
+          "ci95": 162.732,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 101.8765,
+          "std": 2.1659,
+          "ci95": 5.3804,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 12.5062,
+          "std": 0.1745,
+          "ci95": 0.4334,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 24.9825,
+          "std": 0.5796,
+          "ci95": 1.4398,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 577.98,
+          "std": 96.8627,
+          "ci95": 240.6229,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 1000.6417,
+          "std": 428.5603,
+          "ci95": 1064.6145,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 99.9299,
+          "std": 2.3184,
+          "ci95": 5.7592,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 178.1273,
+          "std": 0.6952,
+          "ci95": 1.7271,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "ratio_hanzo_vs_minio": 1.02
+    },
+    "GET_4194304B_C64": {
+      "label": "4 MiB GET C=64",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 25.1416,
+          "std": 0.7979,
+          "ci95": 1.9822,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 2398.6397,
+          "std": 40.0215,
+          "ci95": 99.4199,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 2818.5483,
+          "std": 265.0425,
+          "ci95": 658.4093,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 100.5665,
+          "std": 3.1917,
+          "ci95": 7.9287,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 13.704,
+          "std": 0.3211,
+          "ci95": 0.7976,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 25.3287,
+          "std": 0.5973,
+          "ci95": 1.4837,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 2392.8107,
+          "std": 22.9845,
+          "ci95": 57.0972,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 4023.3137,
+          "std": 1513.6546,
+          "ci95": 3760.1677,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 101.3147,
+          "std": 2.389,
+          "ci95": 5.9347,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 177.752,
+          "std": 0.1947,
+          "ci95": 0.4837,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "ratio_hanzo_vs_minio": 0.99
+    },
+    "STAT_C1": {
+      "label": "STAT C=1",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 729.5019,
+          "std": 72.3022,
+          "ci95": 179.6107,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 1.0877,
+          "std": 0.2143,
+          "ci95": 0.5323,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 4.4567,
+          "std": 0.3781,
+          "ci95": 0.9392,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 10.0029,
+          "std": 0.0008,
+          "ci95": 0.002,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 474.7319,
+          "std": 99.132,
+          "ci95": 246.2602,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 1.832,
+          "std": 0.2455,
+          "ci95": 0.6098,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 5.1767,
+          "std": 1.0004,
+          "ci95": 2.4851,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 137.0098,
+          "std": 0.0004,
+          "ci95": 0.001,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "ratio_hanzo_vs_minio": 1.54
+    },
+    "STAT_C16": {
+      "label": "STAT C=16",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 8682.2659,
+          "std": 537.3784,
+          "ci95": 1334.9366,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 1.4913,
+          "std": 0.1061,
+          "ci95": 0.2637,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 5.498,
+          "std": 0.7834,
+          "ci95": 1.9461,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 10.0018,
+          "std": 0.0003,
+          "ci95": 0.0008,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 5645.0111,
+          "std": 386.2388,
+          "ci95": 959.481,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 2.5343,
+          "std": 0.2602,
+          "ci95": 0.6463,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 6.5383,
+          "std": 0.2235,
+          "ci95": 0.5552,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 137.658,
+          "std": 0.5529,
+          "ci95": 1.3735,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "ratio_hanzo_vs_minio": 1.54
+    },
+    "STAT_C64": {
+      "label": "STAT C=64",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 18241.5837,
+          "std": 4149.9572,
+          "ci95": 10309.1784,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 3.4707,
+          "std": 0.7562,
+          "ci95": 1.8786,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 8.1537,
+          "std": 2.1565,
+          "ci95": 5.3572,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 10.0031,
+          "std": 0.0001,
+          "ci95": 0.0002,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 9541.4264,
+          "std": 813.5297,
+          "ci95": 2020.9421,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 6.125,
+          "std": 0.4493,
+          "ci95": 1.1161,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 17.2463,
+          "std": 2.1366,
+          "ci95": 5.3077,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 137.9338,
+          "std": 0.0248,
+          "ci95": 0.0617,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "ratio_hanzo_vs_minio": 1.91
+    },
+    "LIST_C1": {
+      "label": "LIST C=1",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 237.1253,
+          "std": 67.8119,
+          "ci95": 168.456,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 4.0213,
+          "std": 1.047,
+          "ci95": 2.601,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 10.5587,
+          "std": 5.0456,
+          "ci95": 12.5342,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 74.015,
+          "std": 0.002,
+          "ci95": 0.0049,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 155.3009,
+          "std": 19.7933,
+          "ci95": 49.1699,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 6.1203,
+          "std": 0.5546,
+          "ci95": 1.3777,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 10.8523,
+          "std": 1.5152,
+          "ci95": 3.7641,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 176.3799,
+          "std": 4.0527,
+          "ci95": 10.0675,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "ratio_hanzo_vs_minio": 1.53
+    },
+    "LIST_C16": {
+      "label": "LIST C=16",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 3215.0313,
+          "std": 51.7322,
+          "ci95": 128.5114,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 4.3953,
+          "std": 0.2058,
+          "ci95": 0.5112,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 12.286,
+          "std": 0.0561,
+          "ci95": 0.1394,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 74.0149,
+          "std": 0.0013,
+          "ci95": 0.0033,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 386.146,
+          "std": 10.8984,
+          "ci95": 27.0734,
+          "n": 3
+        },
+        "p50_ms": {
+          "mean": 38.071,
+          "std": 1.0483,
+          "ci95": 2.6041,
+          "n": 3
+        },
+        "p99_ms": {
+          "mean": 96.0263,
+          "std": 4.9567,
+          "ci95": 12.3131,
+          "n": 3
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 3
+        },
+        "client_allocs_per_op": {
+          "mean": 177.0927,
+          "std": 4.3695,
+          "ci95": 10.8547,
+          "n": 3
+        },
+        "total_errors": 0
+      },
+      "ratio_hanzo_vs_minio": 8.33
+    }
+  },
+  "crosshost_r3_hanzo_peak_ops_per_sec": {
+    "STAT_C1": 1124.6,
+    "STAT_C16": 12072.9,
+    "STAT_C64": 37657.1,
+    "GET_4096B_C1": 823.5,
+    "GET_4096B_C16": 10195.4,
+    "GET_4096B_C64": 20140.5,
+    "GET_65536B_C1": 408.6,
+    "GET_65536B_C16": 1700.5,
+    "GET_65536B_C64": 1235.1,
+    "GET_4194304B_C1": 21.5,
+    "GET_4194304B_C16": 26.7,
+    "GET_4194304B_C64": 25.3,
+    "LIST_C1": 382.3,
+    "LIST_C16": 3192.3
+  },
+  "crosshost_rcbd_r1_r2_partial": {
+    "PUT_4194304B_C16": {
+      "label": "4 MiB PUT C=16",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 10.10233236298663,
+          "std": 0.5025896152879659,
+          "ci95": 4.515586853131316,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 40.40932945194652,
+          "std": 2.0103584611518635,
+          "ci95": 18.062347412525263,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 663.982,
+          "std": 272.27288030944254,
+          "ci95": 2446.2738612000003,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 14744.742999999999,
+          "std": 646.995633717879,
+          "ci95": 5813.022968999999,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 15.60262730227519,
+          "std": 0.0689869616964779,
+          "ci95": 0.6198230281690189,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 8400517.650270857,
+          "std": 412.84739688580487,
+          "ci95": 3709.285311553601,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 44.7,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "PUT",
+            "payload_bytes": 4194304,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:18:29Z",
+            "duration_sec": 31.077529013,
+            "completed_ops": 325,
+            "errors": 0,
+            "ops_per_sec": 10.457716888110689,
+            "mb_per_sec": 41.830867552442754,
+            "p50_us": 471456,
+            "p95_us": 2857582,
+            "p99_us": 15202238,
+            "p999_us": 16107844,
+            "mean_us": 1390663.3415384616,
+            "max_us": 16120251,
+            "client_allocs_per_op": 15.553846153846154,
+            "client_bytes_per_op": 8400225.723076923,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "PUT",
+            "payload_bytes": 4194304,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:34:54Z",
+            "duration_sec": 29.137326343,
+            "completed_ops": 284,
+            "errors": 0,
+            "ops_per_sec": 9.746947837862571,
+            "mb_per_sec": 38.987791351450284,
+            "p50_us": 856508,
+            "p95_us": 8133133,
+            "p99_us": 14287248,
+            "p999_us": 14464182,
+            "mean_us": 1589378.2464788733,
+            "max_us": 14550544,
+            "client_allocs_per_op": 15.651408450704226,
+            "client_bytes_per_op": 8400809.57746479,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 5.208427671535073,
+          "std": 0.34925748598460765,
+          "ci95": 3.13795284283016,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 20.833710686140293,
+          "std": 1.3970299439384306,
+          "ci95": 12.55181137132064,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 1210.6309999999999,
+          "std": 52.550761764221825,
+          "ci95": 472.1496857999999,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 14162.529999999999,
+          "std": 61.11948173864021,
+          "ci95": 549.1365515999981,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 149.6676295518207,
+          "std": 0.12342182437727352,
+          "ci95": 1.108900682773107,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 48516.00350140056,
+          "std": 356.48778470063655,
+          "ci95": 3202.9144752101,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 60.25,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "PUT",
+            "payload_bytes": 4194304,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:11:16Z",
+            "duration_sec": 20.55844254,
+            "completed_ops": 102,
+            "errors": 0,
+            "ops_per_sec": 4.961465334815192,
+            "mb_per_sec": 19.845861339260768,
+            "p50_us": 1247790,
+            "p95_us": 14194224,
+            "p99_us": 14205748,
+            "p999_us": 14206690,
+            "mean_us": 3205651.81372549,
+            "max_us": 14310654,
+            "client_allocs_per_op": 149.7549019607843,
+            "client_bytes_per_op": 48768.07843137255,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "PUT",
+            "payload_bytes": 4194304,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:29:15Z",
+            "duration_sec": 20.53015455,
+            "completed_ops": 112,
+            "errors": 0,
+            "ops_per_sec": 5.455390008254955,
+            "mb_per_sec": 21.82156003301982,
+            "p50_us": 1173472,
+            "p95_us": 14113029,
+            "p99_us": 14119312,
+            "p999_us": 14132834,
+            "mean_us": 2910303.1785714286,
+            "max_us": 14134842,
+            "client_allocs_per_op": 149.58035714285714,
+            "client_bytes_per_op": 48263.92857142857,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "PUT_4096B_C16": {
+      "label": "4 KiB PUT C=16",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 21.93519919756126,
+          "std": 25.588763491167406,
+          "ci95": 229.90583269890502,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 0.08568437186547367,
+          "std": 0.09995610738737268,
+          "ci95": 0.8980696589800977,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 370.6875,
+          "std": 274.5561281058939,
+          "ci95": 2466.7880211,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 12837.936,
+          "std": 2229.3521175893225,
+          "ci95": 20029.926617999994,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 14.386864458196822,
+          "std": 0.4359419273358198,
+          "ci95": 3.9167813578449207,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 13151.42735104963,
+          "std": 3985.9946806520416,
+          "ci95": 35812.72797745905,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 1048.11,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "PUT",
+            "payload_bytes": 4096,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:21:34Z",
+            "duration_sec": 21.347434382,
+            "completed_ops": 82,
+            "errors": 0,
+            "ops_per_sec": 3.8412110107780353,
+            "mb_per_sec": 0.0150047305108517,
+            "p50_us": 564828,
+            "p95_us": 14412489,
+            "p99_us": 14414326,
+            "p999_us": 14414326,
+            "mean_us": 4131779.1951219514,
+            "max_us": 14760593,
+            "client_allocs_per_op": 14.695121951219512,
+            "client_bytes_per_op": 15969.951219512195,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "PUT",
+            "payload_bytes": 4096,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:33:41Z",
+            "duration_sec": 25.106680042,
+            "completed_ops": 1005,
+            "errors": 0,
+            "ops_per_sec": 40.02918738434449,
+            "mb_per_sec": 0.15636401322009566,
+            "p50_us": 176547,
+            "p95_us": 333818,
+            "p99_us": 11261546,
+            "p999_us": 11443445,
+            "mean_us": 373225.33432835824,
+            "max_us": 12342194,
+            "client_allocs_per_op": 14.07860696517413,
+            "client_bytes_per_op": 10332.903482587064,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 97.9159633030599,
+          "std": 100.39999323765264,
+          "ci95": 902.0578136272381,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 0.3824842316525777,
+          "std": 0.3921874735845806,
+          "ci95": 3.523663334481399,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 62.27,
+          "std": 14.434877831142183,
+          "ci95": 129.6921834,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 2555.4935,
+          "std": 2346.3535411383555,
+          "ci95": 21081.1423095,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 149.02258829331208,
+          "std": 0.0338894088748988,
+          "ci95": 0.3044841447593455,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 11802.973035924282,
+          "std": 579.2122293367606,
+          "ci95": 5204.013470249239,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 921.26,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "PUT",
+            "payload_bytes": 4096,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:11:42Z",
+            "duration_sec": 21.526322939,
+            "completed_ops": 3636,
+            "errors": 0,
+            "ops_per_sec": 168.90947935248758,
+            "mb_per_sec": 0.6598026537206546,
+            "p50_us": 52063,
+            "p95_us": 181220,
+            "p99_us": 896371,
+            "p999_us": 2960410,
+            "mean_us": 90355.38118811882,
+            "max_us": 2960863,
+            "client_allocs_per_op": 148.99862486248625,
+            "client_bytes_per_op": 11393.408140814081,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "PUT",
+            "payload_bytes": 4096,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:28:45Z",
+            "duration_sec": 21.543360993,
+            "completed_ops": 580,
+            "errors": 0,
+            "ops_per_sec": 26.922447253632203,
+            "mb_per_sec": 0.1051658095845008,
+            "p50_us": 72477,
+            "p95_us": 2973022,
+            "p99_us": 4214616,
+            "p999_us": 4224129,
+            "mean_us": 569293.9310344828,
+            "max_us": 4224268,
+            "client_allocs_per_op": 149.04655172413794,
+            "client_bytes_per_op": 12212.537931034483,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "PUT_4096B_C1": {
+      "label": "4 KiB PUT C=1",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 44.76154998249563,
+          "std": 61.60618265743325,
+          "ci95": 553.5093842321438,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 0.17484980461912356,
+          "std": 0.24064915100559864,
+          "ci95": 2.162146032156812,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 38.3375,
+          "std": 44.679956182834374,
+          "ci95": 401.4333297,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 1261.28,
+          "std": 1623.1183613797239,
+          "ci95": 14583.134451599999,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 14.256666666666668,
+          "std": 0.3441253001774529,
+          "ci95": 3.0918419999999984,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 10346.988717948718,
+          "std": 1110.1736016928144,
+          "ci95": 9974.510352000003,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 1236.57,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "PUT",
+            "payload_bytes": 4096,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:18:56Z",
+            "duration_sec": 22.077879561,
+            "completed_ops": 1950,
+            "errors": 0,
+            "ops_per_sec": 88.32369950258376,
+            "mb_per_sec": 0.34501445118196783,
+            "p50_us": 6744,
+            "p95_us": 18855,
+            "p99_us": 113562,
+            "p999_us": 233987,
+            "mean_us": 11320.067692307692,
+            "max_us": 2179593,
+            "client_allocs_per_op": 14.013333333333334,
+            "client_bytes_per_op": 9561.977435897435,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "PUT",
+            "payload_bytes": 4096,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:32:44Z",
+            "duration_sec": 20.009997288,
+            "completed_ops": 24,
+            "errors": 0,
+            "ops_per_sec": 1.199400462407499,
+            "mb_per_sec": 0.004685158056279293,
+            "p50_us": 69931,
+            "p95_us": 2016555,
+            "p99_us": 2408998,
+            "p999_us": 2408998,
+            "mean_us": 833747.1666666666,
+            "max_us": 4445456,
+            "client_allocs_per_op": 14.5,
+            "client_bytes_per_op": 11132,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 34.08437503422279,
+          "std": 43.808424273347704,
+          "ci95": 393.60292908516124,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 0.13314208997743276,
+          "std": 0.17112665731776447,
+          "ci95": 1.537511441738911,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 22.1455,
+          "std": 13.29431459308828,
+          "ci95": 119.44463310000002,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 1176.9415,
+          "std": 1543.3517667144129,
+          "ci95": 13866.4602999,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 148.59617415514595,
+          "std": 0.6221467066229015,
+          "ci95": 5.589764300115231,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 11514.924923195085,
+          "std": 319.3648863414575,
+          "ci95": 2869.3785908986188,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 1154.79,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "PUT",
+            "payload_bytes": 4096,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:12:08Z",
+            "duration_sec": 20.597712417,
+            "completed_ops": 64,
+            "errors": 0,
+            "ops_per_sec": 3.1071411574412795,
+            "mb_per_sec": 0.012137270146254998,
+            "p50_us": 31546,
+            "p95_us": 1478542,
+            "p99_us": 2268256,
+            "p999_us": 2268256,
+            "mean_us": 321838.0625,
+            "max_us": 2298369,
+            "client_allocs_per_op": 148.15625,
+            "client_bytes_per_op": 11740.75,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "PUT",
+            "payload_bytes": 4096,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:26:27Z",
+            "duration_sec": 20.011801457,
+            "completed_ops": 1302,
+            "errors": 0,
+            "ops_per_sec": 65.0616089110043,
+            "mb_per_sec": 0.25414690980861054,
+            "p50_us": 12745,
+            "p95_us": 20765,
+            "p99_us": 85627,
+            "p999_us": 198062,
+            "mean_us": 15369.034562211982,
+            "max_us": 229986,
+            "client_allocs_per_op": 149.03609831029186,
+            "client_bytes_per_op": 11289.099846390169,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "PUT_65536B_C1": {
+      "label": "64 KiB PUT C=1",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 33.535181486901806,
+          "std": 11.457460471422548,
+          "ci95": 102.94115974796622,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 2.095948842931363,
+          "std": 0.7160912794639093,
+          "ci95": 6.433822484247889,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 10.296,
+          "std": 7.881412183105259,
+          "ci95": 70.8116526,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 353.819,
+          "std": 1.4382551929334317,
+          "ci95": 12.922205399999946,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 14.099524473958066,
+          "std": 0.023177662087435148,
+          "ci95": 0.20824295414137323,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 139982.79932241037,
+          "std": 120.92538661092867,
+          "ci95": 1086.4710877029652,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 306.96,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "PUT",
+            "payload_bytes": 65536,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:21:59Z",
+            "duration_sec": 20.222481166,
+            "completed_ops": 842,
+            "errors": 0,
+            "ops_per_sec": 41.63682948142151,
+            "mb_per_sec": 2.6023018425888442,
+            "p50_us": 4723,
+            "p95_us": 104991,
+            "p99_us": 352802,
+            "p999_us": 954928,
+            "mean_us": 24015.332541567695,
+            "max_us": 1208243,
+            "client_allocs_per_op": 14.08313539192399,
+            "client_bytes_per_op": 139897.2921615202,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "PUT",
+            "payload_bytes": 65536,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:34:06Z",
+            "duration_sec": 20.012948659,
+            "completed_ops": 509,
+            "errors": 0,
+            "ops_per_sec": 25.433533492382104,
+            "mb_per_sec": 1.5895958432738815,
+            "p50_us": 15869,
+            "p95_us": 83042,
+            "p99_us": 354836,
+            "p999_us": 1060951,
+            "mean_us": 39316.18860510806,
+            "max_us": 1543709,
+            "client_allocs_per_op": 14.115913555992142,
+            "client_bytes_per_op": 140068.30648330058,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 53.63341885384624,
+          "std": 0.841398084403287,
+          "ci95": 7.559659039123664,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 3.35208867836539,
+          "std": 0.05258738027520544,
+          "ci95": 0.472478689945229,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 13.9755,
+          "std": 2.100814246905233,
+          "ci95": 18.8750601,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 92.8375,
+          "std": 4.578516408182901,
+          "ci95": 41.136322500000055,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 148.56426160869017,
+          "std": 0.7015331445143637,
+          "ci95": 6.303022879989027,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 43605.175334980915,
+          "std": 51.720802896992225,
+          "ci95": 464.6928040111583,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 14.1,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "PUT",
+            "payload_bytes": 65536,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:12:33Z",
+            "duration_sec": 20.004351347,
+            "completed_ops": 1061,
+            "errors": 0,
+            "ops_per_sec": 53.0384605626873,
+            "mb_per_sec": 3.314903785167956,
+            "p50_us": 12490,
+            "p95_us": 32306,
+            "p99_us": 89600,
+            "p999_us": 173134,
+            "mean_us": 18853.245994344958,
+            "max_us": 2113317,
+            "client_allocs_per_op": 149.0603204524034,
+            "client_bytes_per_op": 43568.603204524035,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "PUT",
+            "payload_bytes": 65536,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:27:54Z",
+            "duration_sec": 20.007974738,
+            "completed_ops": 1085,
+            "errors": 0,
+            "ops_per_sec": 54.22837714500517,
+            "mb_per_sec": 3.389273571562823,
+            "p50_us": 15461,
+            "p95_us": 31728,
+            "p99_us": 96075,
+            "p999_us": 134661,
+            "mean_us": 18439.509677419355,
+            "max_us": 157729,
+            "client_allocs_per_op": 148.06820276497695,
+            "client_bytes_per_op": 43641.74746543779,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "PUT_4194304B_C1": {
+      "label": "4 MiB PUT C=1",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 2.124224515072361,
+          "std": 1.003648288103922,
+          "ci95": 9.017418739010578,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 8.496898060289444,
+          "std": 4.014593152415688,
+          "ci95": 36.06967495604231,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 236.8705,
+          "std": 150.98638966641994,
+          "ci95": 1356.5583837,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 1975.4744999999998,
+          "std": 159.57349441714942,
+          "ci95": 1433.7104301000006,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 18.90430107526882,
+          "std": 0.2296196214175667,
+          "ci95": 2.0630496774193516,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 8402496.223655913,
+          "std": 1982.2225554126433,
+          "ci95": 17809.5564232324,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 424.5,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "PUT",
+            "payload_bytes": 4194304,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:21:00Z",
+            "duration_sec": 21.877892228,
+            "completed_ops": 62,
+            "errors": 0,
+            "ops_per_sec": 2.833911025516914,
+            "mb_per_sec": 11.335644102067656,
+            "p50_us": 130107,
+            "p95_us": 1427440,
+            "p99_us": 2088310,
+            "p999_us": 2088310,
+            "mean_us": 352867.06451612903,
+            "max_us": 2755889,
+            "client_allocs_per_op": 18.741935483870968,
+            "client_bytes_per_op": 8401094.58064516,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "PUT",
+            "payload_bytes": 4194304,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:33:10Z",
+            "duration_sec": 21.208337918,
+            "completed_ops": 30,
+            "errors": 0,
+            "ops_per_sec": 1.414538004627808,
+            "mb_per_sec": 5.658152018511232,
+            "p50_us": 343634,
+            "p95_us": 1524968,
+            "p99_us": 1862639,
+            "p999_us": 1862639,
+            "mean_us": 706941.9333333333,
+            "max_us": 3120157,
+            "client_allocs_per_op": 19.066666666666666,
+            "client_bytes_per_op": 8403897.866666667,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 4.150062647105623,
+          "std": 2.8639848703410324,
+          "ci95": 25.731873549892313,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 16.60025058842249,
+          "std": 11.45593948136413,
+          "ci95": 102.92749419956925,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 133.648,
+          "std": 28.004256962112017,
+          "ci95": 251.60817239999992,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 2273.7325,
+          "std": 2780.739136316188,
+          "ci95": 24983.9405829,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 149.15256939234808,
+          "std": 0.11312117110880993,
+          "ci95": 1.0163530195049597,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 44055.63465866467,
+          "std": 356.50382413938036,
+          "ci95": 3203.058583795953,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 620.04,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "PUT",
+            "payload_bytes": 4194304,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:12:59Z",
+            "duration_sec": 20.236060478,
+            "completed_ops": 43,
+            "errors": 0,
+            "ops_per_sec": 2.124919524071804,
+            "mb_per_sec": 8.499678096287216,
+            "p50_us": 113846,
+            "p95_us": 1277726,
+            "p99_us": 4240012,
+            "p999_us": 4240012,
+            "mean_us": 470603.72093023255,
+            "max_us": 4993427,
+            "client_allocs_per_op": 149.2325581395349,
+            "client_bytes_per_op": 44307.72093023256,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "PUT",
+            "payload_bytes": 4194304,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:28:19Z",
+            "duration_sec": 20.080302522,
+            "completed_ops": 124,
+            "errors": 0,
+            "ops_per_sec": 6.175205770139442,
+            "mb_per_sec": 24.700823080557768,
+            "p50_us": 153450,
+            "p95_us": 239313,
+            "p99_us": 307453,
+            "p999_us": 323182,
+            "mean_us": 161936.88709677418,
+            "max_us": 370000,
+            "client_allocs_per_op": 149.07258064516128,
+            "client_bytes_per_op": 43803.54838709677,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "PUT_4194304B_C64": {
+      "label": "4 MiB PUT C=64",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 4.23241988508349,
+          "std": 1.4013620070404469,
+          "ci95": 12.590733399542797,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 16.92967954033396,
+          "std": 5.6054480281617876,
+          "ci95": 50.36293359817119,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 10192.756500000001,
+          "std": 10111.554138969168,
+          "ci95": 90848.6756307,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 36208.583,
+          "std": 9590.837169769487,
+          "ci95": 86170.2210252,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 16.29292505592841,
+          "std": 0.9410294104213587,
+          "ci95": 8.454810654362413,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 8412122.747762863,
+          "std": 10566.181943928248,
+          "ci95": 94933.34287549558,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 297.48,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "PUT",
+            "payload_bytes": 4194304,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:20:34Z",
+            "duration_sec": 57.051700634,
+            "completed_ops": 298,
+            "errors": 0,
+            "ops_per_sec": 5.223332463158981,
+            "mb_per_sec": 20.893329852635922,
+            "p50_us": 3042808,
+            "p95_us": 36019100,
+            "p99_us": 42990329,
+            "p999_us": 45945614,
+            "mean_us": 8431950.402684564,
+            "max_us": 47906001,
+            "client_allocs_per_op": 15.62751677852349,
+            "client_bytes_per_op": 8404651.328859061,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "PUT",
+            "payload_bytes": 4194304,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:36:28Z",
+            "duration_sec": 29.615851796,
+            "completed_ops": 96,
+            "errors": 0,
+            "ops_per_sec": 3.241507307008,
+            "mb_per_sec": 12.966029228032,
+            "p50_us": 17342705,
+            "p95_us": 28293855,
+            "p99_us": 29426837,
+            "p999_us": 29426837,
+            "mean_us": 18249134.114583332,
+            "max_us": 29552746,
+            "client_allocs_per_op": 16.958333333333332,
+            "client_bytes_per_op": 8419594.166666666,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 4.160403728137792,
+          "std": 3.5006568406104743,
+          "ci95": 31.452142117436555,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 16.64161491255117,
+          "std": 14.002627362441897,
+          "ci95": 125.80856846974622,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 5940.981,
+          "std": 1075.4486030015566,
+          "ci95": 9662.518733399998,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 18472.112999999998,
+          "std": 1206.4670042740506,
+          "ci95": 10839.671926200008,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 211.5013528138528,
+          "std": 86.95079344002957,
+          "ci95": 781.2215926948054,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 85819.2554112554,
+          "std": 42037.99403460758,
+          "ci95": 377696.2504207793,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 755.99,
+        "total_errors": 62,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "PUT",
+            "payload_bytes": 4194304,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:13:57Z",
+            "duration_sec": 39.167616054,
+            "completed_ops": 66,
+            "errors": 62,
+            "ops_per_sec": 1.685065537535051,
+            "mb_per_sec": 6.740262150140204,
+            "p50_us": 6701438,
+            "p95_us": 9145616,
+            "p99_us": 17619012,
+            "p999_us": 17619012,
+            "mean_us": 7121709.651515151,
+            "max_us": 22557645,
+            "client_allocs_per_op": 272.9848484848485,
+            "client_bytes_per_op": 115544.60606060606,
+            "last_error": "Put \"https://minio-sut:9000/bench/put-4194304-c64/w58/k1\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)",
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "PUT",
+            "payload_bytes": 4194304,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:27:29Z",
+            "duration_sec": 25.317440319,
+            "completed_ops": 168,
+            "errors": 0,
+            "ops_per_sec": 6.635741918740534,
+            "mb_per_sec": 26.542967674962135,
+            "p50_us": 5180524,
+            "p95_us": 18402277,
+            "p99_us": 19325214,
+            "p999_us": 19325546,
+            "mean_us": 9140485.56547619,
+            "max_us": 19677273,
+            "client_allocs_per_op": 150.01785714285714,
+            "client_bytes_per_op": 56093.90476190476,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "PUT_65536B_C64": {
+      "label": "64 KiB PUT C=64",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 342.6635297736326,
+          "std": 124.35160102648557,
+          "ci95": 1117.254391416937,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 21.416470610852038,
+          "std": 7.771975064155348,
+          "ci95": 69.82839946355857,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 73.35249999999999,
+          "std": 47.521111229641924,
+          "ci95": 426.96008549999993,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 3480.9395,
+          "std": 2619.985480681238,
+          "ci95": 23539.6268289,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 14.103242231292676,
+          "std": 0.027176638114714807,
+          "ci95": 0.24417231484737364,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 140129.4004865599,
+          "std": 112.72557944224484,
+          "ci95": 1012.7987707214344,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 326.05,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "PUT",
+            "payload_bytes": 65536,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:22:31Z",
+            "duration_sec": 26.284658009,
+            "completed_ops": 11318,
+            "errors": 0,
+            "ops_per_sec": 430.5933901108646,
+            "mb_per_sec": 26.91208688192904,
+            "p50_us": 39750,
+            "p95_us": 284870,
+            "p99_us": 1628330,
+            "p999_us": 7049617,
+            "mean_us": 142797.74085527478,
+            "max_us": 8027522,
+            "client_allocs_per_op": 14.084025446191907,
+            "client_bytes_per_op": 140049.69146492312,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "PUT",
+            "payload_bytes": 65536,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:35:23Z",
+            "duration_sec": 23.946579239,
+            "completed_ops": 6100,
+            "errors": 0,
+            "ops_per_sec": 254.73366943640065,
+            "mb_per_sec": 15.92085433977504,
+            "p50_us": 106955,
+            "p95_us": 267166,
+            "p99_us": 5333549,
+            "p999_us": 6613727,
+            "mean_us": 237645.51098360657,
+            "max_us": 6654840,
+            "client_allocs_per_op": 14.122459016393442,
+            "client_bytes_per_op": 140209.1095081967,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 77.74104048629528,
+          "std": 62.35154509622999,
+          "ci95": 560.2061975507397,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 4.858815030393455,
+          "std": 3.8969715685143744,
+          "ci95": 35.01288734692123,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 995.413,
+          "std": 1069.7846776842525,
+          "ci95": 9611.6304024,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 4995.388,
+          "std": 262.8146200042909,
+          "ci95": 2361.2947955999966,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 148.79024610971783,
+          "std": 0.41143203483142354,
+          "ci95": 3.6965687927661537,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 45597.13306490578,
+          "std": 1634.4137279987701,
+          "ci95": 14684.61925640847,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 720.61,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "PUT",
+            "payload_bytes": 65536,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:14:24Z",
+            "duration_sec": 21.841867681,
+            "completed_ops": 2661,
+            "errors": 0,
+            "ops_per_sec": 121.83024084129832,
+            "mb_per_sec": 7.614390052581145,
+            "p50_us": 238961,
+            "p95_us": 3338905,
+            "p99_us": 5181226,
+            "p999_us": 6112886,
+            "mean_us": 498544.27959413757,
+            "max_us": 6113281,
+            "client_allocs_per_op": 149.08117249154452,
+            "client_bytes_per_op": 44441.428034573466,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "PUT",
+            "payload_bytes": 65536,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:26:56Z",
+            "duration_sec": 21.841301905999998,
+            "completed_ops": 735,
+            "errors": 0,
+            "ops_per_sec": 33.65184013129222,
+            "mb_per_sec": 2.1032400082057636,
+            "p50_us": 1751865,
+            "p95_us": 4804919,
+            "p99_us": 4809550,
+            "p999_us": 4813313,
+            "mean_us": 1810204.3170068027,
+            "max_us": 5078239,
+            "client_allocs_per_op": 148.49931972789116,
+            "client_bytes_per_op": 46752.8380952381,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "GET_4194304B_C16": {
+      "label": "4 MiB GET C=16",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 25.19323528792927,
+          "std": 0.360145442026886,
+          "ci95": 3.2357772101995765,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 100.77294115171708,
+          "std": 1.440581768107544,
+          "ci95": 12.943108840798306,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 612.069,
+          "std": 2.6771062735722295,
+          "ci95": 24.052836599999644,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 898.1055,
+          "std": 30.75136680702179,
+          "ci95": 276.2899659000002,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 12.407532495983641,
+          "std": 0.05031952375246852,
+          "ci95": 0.4521028151015131,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 4207063.030962465,
+          "std": 1086.4702405646694,
+          "ci95": 9761.544181133244,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 12.84,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "GET",
+            "payload_bytes": 4194304,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:22:51Z",
+            "duration_sec": 6.562428432,
+            "completed_ops": 167,
+            "errors": 0,
+            "ops_per_sec": 25.447896572199905,
+            "mb_per_sec": 101.79158628879962,
+            "p50_us": 613962,
+            "p95_us": 803495,
+            "p99_us": 876361,
+            "p999_us": 877122,
+            "mean_us": 605191.5928143712,
+            "max_us": 878916,
+            "client_allocs_per_op": 12.44311377245509,
+            "client_bytes_per_op": 4207831.281437126,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "GET",
+            "payload_bytes": 4194304,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:38:23Z",
+            "duration_sec": 6.576157882,
+            "completed_ops": 164,
+            "errors": 0,
+            "ops_per_sec": 24.93857400365863,
+            "mb_per_sec": 99.75429601463452,
+            "p50_us": 610176,
+            "p95_us": 784553,
+            "p99_us": 919850,
+            "p999_us": 921562,
+            "mean_us": 619464.4024390244,
+            "max_us": 940677,
+            "client_allocs_per_op": 12.371951219512194,
+            "client_bytes_per_op": 4206294.780487805,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 25.310854192766627,
+          "std": 0.15752733969594468,
+          "ci95": 1.4153264661709988,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 101.2434167710665,
+          "std": 0.6301093587837787,
+          "ci95": 5.661305864683995,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 542.3535,
+          "std": 105.59013431424361,
+          "ci95": 948.6893637000002,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 1116.5655000000002,
+          "std": 535.4417608111082,
+          "ci95": 4810.751559900001,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 177.8561541411043,
+          "std": 0.7249200156665949,
+          "ci95": 6.513145502300639,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 10008926.693251533,
+          "std": 95.18611652065245,
+          "ci95": 855.2130073658835,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 5.59,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "GET",
+            "payload_bytes": 4194304,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:14:48Z",
+            "duration_sec": 6.34934101,
+            "completed_ops": 160,
+            "errors": 0,
+            "ops_per_sec": 25.199465542645346,
+            "mb_per_sec": 100.79786217058138,
+            "p50_us": 617017,
+            "p95_us": 732673,
+            "p99_us": 737951,
+            "p999_us": 739239,
+            "mean_us": 633882.00625,
+            "max_us": 741131,
+            "client_allocs_per_op": 178.36875,
+            "client_bytes_per_op": 10008994,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "GET",
+            "payload_bytes": 4194304,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:30:07Z",
+            "duration_sec": 6.411708086,
+            "completed_ops": 163,
+            "errors": 0,
+            "ops_per_sec": 25.422242842887904,
+            "mb_per_sec": 101.68897137155162,
+            "p50_us": 467690,
+            "p95_us": 1292692,
+            "p99_us": 1495180,
+            "p999_us": 1583542,
+            "mean_us": 613624.7668711656,
+            "max_us": 1604395,
+            "client_allocs_per_op": 177.3435582822086,
+            "client_bytes_per_op": 10008859.386503067,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "STAT_C16": {
+      "label": "STAT C=16",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 8767.22714626578,
+          "std": 730.9176923660837,
+          "ci95": 6567.032469380183,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 1.4535,
+          "std": 0.11808683245815331,
+          "ci95": 1.0609676999999988,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 5.8215,
+          "std": 0.7742819253992693,
+          "ci95": 6.956644499999999,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 10.001632499345543,
+          "std": 5.2085303502090186e-05,
+          "ci95": 0.00046796771079449023,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 538.1351618708936,
+          "std": 0.7875386510141282,
+          "ci95": 7.075751409655757,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 74.9,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "STAT",
+            "payload_bytes": 0,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:23:20Z",
+            "duration_sec": 6.000807024,
+            "completed_ops": 49509,
+            "errors": 0,
+            "ops_per_sec": 8250.3902895045,
+            "mb_per_sec": 0,
+            "p50_us": 1537,
+            "p95_us": 4163,
+            "p99_us": 6369,
+            "p999_us": 19513,
+            "mean_us": 1938.4320628572582,
+            "max_us": 128577,
+            "client_allocs_per_op": 10.001595669474238,
+            "client_bytes_per_op": 538.6920357914722,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "STAT",
+            "payload_bytes": 0,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:39:38Z",
+            "duration_sec": 6.000712617,
+            "completed_ops": 55711,
+            "errors": 0,
+            "ops_per_sec": 9284.06400302706,
+            "mb_per_sec": 0,
+            "p50_us": 1370,
+            "p95_us": 3777,
+            "p99_us": 5274,
+            "p999_us": 12283,
+            "mean_us": 1722.4690635601587,
+            "max_us": 128574,
+            "client_allocs_per_op": 10.00166932921685,
+            "client_bytes_per_op": 537.578287950315,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 5858.7570721404545,
+          "std": 155.68209578897924,
+          "ci95": 1398.7476136168339,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 2.385,
+          "std": 0.03959797974644638,
+          "ci95": 0.3557735999999975,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 6.6434999999999995,
+          "std": 0.18314065632731544,
+          "ci95": 1.6454528999999967,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 137.4987306310935,
+          "std": 0.6776825548199894,
+          "ci95": 6.088733913430024,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 10605.861872740272,
+          "std": 6.427582890647894,
+          "ci95": 57.74951951960154,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 23.87,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "STAT",
+            "payload_bytes": 0,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:14:56Z",
+            "duration_sec": 6.004515957,
+            "completed_ops": 34518,
+            "errors": 0,
+            "ops_per_sec": 5748.673206498734,
+            "mb_per_sec": 0,
+            "p50_us": 2413,
+            "p95_us": 5291,
+            "p99_us": 6773,
+            "p999_us": 9382,
+            "mean_us": 2781.8030303030305,
+            "max_us": 17025,
+            "client_allocs_per_op": 137.97792456109855,
+            "client_bytes_per_op": 10610.406860188887,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "STAT",
+            "payload_bytes": 0,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:29:32Z",
+            "duration_sec": 6.00284048,
+            "completed_ops": 35830,
+            "errors": 0,
+            "ops_per_sec": 5968.840937782175,
+            "mb_per_sec": 0,
+            "p50_us": 2357,
+            "p95_us": 4800,
+            "p99_us": 6514,
+            "p999_us": 9183,
+            "mean_us": 2678.95107451856,
+            "max_us": 130953,
+            "client_allocs_per_op": 137.01953670108847,
+            "client_bytes_per_op": 10601.316885291655,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "GET_4096B_C1": {
+      "label": "4 KiB GET C=1",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 483.40805373928265,
+          "std": 195.03816104790212,
+          "ci95": 1752.3476989913506,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 1.8883127099190729,
+          "std": 0.7618678165933677,
+          "ci95": 6.845108199184963,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 2.1905,
+          "std": 1.2833988078535838,
+          "ci95": 11.530876500000002,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 5.0605,
+          "std": 0.9015611460128483,
+          "ci95": 8.100202500000002,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 11.00680792439399,
+          "std": 0.0012821781157573038,
+          "ci95": 0.011519909020740555,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 5332.870323771526,
+          "std": 4.9878974800992255,
+          "ci95": 44.81446412894513,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 362.5,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "GET",
+            "payload_bytes": 4096,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:24:08Z",
+            "duration_sec": 6.00297693,
+            "completed_ops": 2074,
+            "errors": 0,
+            "ops_per_sec": 345.49524747215713,
+            "mb_per_sec": 1.3495908104381138,
+            "p50_us": 3098,
+            "p95_us": 4819,
+            "p99_us": 5698,
+            "p999_us": 6792,
+            "mean_us": 2893.1234329797494,
+            "max_us": 126380,
+            "client_allocs_per_op": 11.00771456123433,
+            "client_bytes_per_op": 5336.397299903568,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "GET",
+            "payload_bytes": 4096,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:39:14Z",
+            "duration_sec": 6.000120453,
+            "completed_ops": 3728,
+            "errors": 0,
+            "ops_per_sec": 621.3208600064082,
+            "mb_per_sec": 2.427034609400032,
+            "p50_us": 1283,
+            "p95_us": 3516,
+            "p99_us": 4423,
+            "p999_us": 6804,
+            "mean_us": 1608.0249463519312,
+            "max_us": 14325,
+            "client_allocs_per_op": 11.005901287553648,
+            "client_bytes_per_op": 5329.343347639485,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 360.19829708324795,
+          "std": 35.73232330357767,
+          "ci95": 321.04206778929154,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 1.4070245979814373,
+          "std": 0.13957938790460028,
+          "ci95": 1.25407057730192,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 2.3209999999999997,
+          "std": 0.09616652224137023,
+          "ci95": 0.864021599999998,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 6.759,
+          "std": 1.0663170260293138,
+          "ci95": 9.580474800000001,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 156.01982887120818,
+          "std": 0.0013058827830721047,
+          "ci95": 0.011732886927224429,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 21739.014107155534,
+          "std": 1.0734265220200685,
+          "ci95": 9.644351063360213,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 89.13,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "GET",
+            "payload_bytes": 4096,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:15:04Z",
+            "duration_sec": 6.000546895,
+            "completed_ops": 2313,
+            "errors": 0,
+            "ops_per_sec": 385.4648651987578,
+            "mb_per_sec": 1.5057221296826477,
+            "p50_us": 2253,
+            "p95_us": 4704,
+            "p99_us": 6005,
+            "p999_us": 7951,
+            "mean_us": 2593.402075226978,
+            "max_us": 8769,
+            "client_allocs_per_op": 156.0207522697795,
+            "client_bytes_per_op": 21738.255079982708,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "GET",
+            "payload_bytes": 4096,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:31:36Z",
+            "duration_sec": 6.001223014,
+            "completed_ops": 2010,
+            "errors": 0,
+            "ops_per_sec": 334.9317289677381,
+            "mb_per_sec": 1.3083270662802269,
+            "p50_us": 2389,
+            "p95_us": 5341,
+            "p99_us": 7513,
+            "p999_us": 28305,
+            "mean_us": 2984.5308457711444,
+            "max_us": 49054,
+            "client_allocs_per_op": 156.01890547263682,
+            "client_bytes_per_op": 21739.77313432836,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "LIST_C16": {
+      "label": "LIST C=16",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 3215.7982248555845,
+          "std": 73.1363029900889,
+          "ci95": 657.1033666890443,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 4.484,
+          "std": 0.19374725804511403,
+          "ci95": 1.7407494000000001,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 12.288,
+          "std": 0.07919595949289339,
+          "ci95": 0.7115472000000005,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 74.01430200919458,
+          "std": 0.000982643065885202,
+          "ci95": 0.008828694375409061,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 18236.594530479997,
+          "std": 0.7421974023080999,
+          "ci95": 6.668376604579077,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 20.43,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "LIST",
+            "payload_bytes": 0,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:23:12Z",
+            "duration_sec": 6.005178126,
+            "completed_ops": 19622,
+            "errors": 0,
+            "ops_per_sec": 3267.5134006507906,
+            "mb_per_sec": 0,
+            "p50_us": 4347,
+            "p95_us": 8589,
+            "p99_us": 12344,
+            "p999_us": 24617,
+            "mean_us": 4894.566812761186,
+            "max_us": 137738,
+            "client_allocs_per_op": 74.0136071756192,
+            "client_bytes_per_op": 18236.069717663846,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "LIST",
+            "payload_bytes": 0,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:38:49Z",
+            "duration_sec": 6.006163462,
+            "completed_ops": 19004,
+            "errors": 0,
+            "ops_per_sec": 3164.083049060379,
+            "mb_per_sec": 0,
+            "p50_us": 4621,
+            "p95_us": 8513,
+            "p99_us": 12232,
+            "p999_us": 23963,
+            "mean_us": 5053.54220164176,
+            "max_us": 128271,
+            "client_allocs_per_op": 74.01499684276995,
+            "client_bytes_per_op": 18237.119343296148,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 380.38615536661644,
+          "std": 6.20464337410805,
+          "ci95": 55.74648818089398,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 38.614000000000004,
+          "std": 0.6547808793787393,
+          "ci95": 5.882970599999966,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 98.8865,
+          "std": 0.23122391744799975,
+          "ci95": 2.0774636999999885,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 178.0849185547651,
+          "std": 5.681417563482647,
+          "ci95": 51.04549253790736,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 43794.35044440697,
+          "std": 195.76696516606225,
+          "ci95": 1758.89574175699,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 14.66,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "LIST",
+            "payload_bytes": 0,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:15:12Z",
+            "duration_sec": 6.021724457,
+            "completed_ops": 2317,
+            "errors": 0,
+            "ops_per_sec": 384.7735007712924,
+            "mb_per_sec": 0,
+            "p50_us": 38151,
+            "p95_us": 83480,
+            "p99_us": 98723,
+            "p999_us": 176614,
+            "mean_us": 41526.98273629694,
+            "max_us": 181161,
+            "client_allocs_per_op": 182.10228744065603,
+            "client_bytes_per_op": 43932.7785930082,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "LIST",
+            "payload_bytes": 0,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:31:28Z",
+            "duration_sec": 6.023955236,
+            "completed_ops": 2265,
+            "errors": 0,
+            "ops_per_sec": 375.9988099619404,
+            "mb_per_sec": 0,
+            "p50_us": 39077,
+            "p95_us": 84724,
+            "p99_us": 99050,
+            "p999_us": 166911,
+            "mean_us": 42479.511258278144,
+            "max_us": 197819,
+            "client_allocs_per_op": 174.06754966887416,
+            "client_bytes_per_op": 43655.922295805736,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "GET_65536B_C16": {
+      "label": "64 KiB GET C=16",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 1567.1387089698624,
+          "std": 99.438551417188,
+          "ci95": 893.4196048133667,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 97.9461693106164,
+          "std": 6.21490946357425,
+          "ci95": 55.83872530083542,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 9.848500000000001,
+          "std": 0.49851028073651604,
+          "ci95": 4.4789355,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 17.6685,
+          "std": 6.496189998760813,
+          "ci95": 58.36592970000001,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 11.0595214845301,
+          "std": 0.004674199855454781,
+          "ci95": 0.04199600384521772,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 74319.6120841777,
+          "std": 107.27839543091345,
+          "ci95": 963.8577823684186,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 57.01,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "GET",
+            "payload_bytes": 65536,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:23:52Z",
+            "duration_sec": 6.007502937,
+            "completed_ops": 9837,
+            "errors": 0,
+            "ops_per_sec": 1637.452382988323,
+            "mb_per_sec": 102.34077393677019,
+            "p50_us": 9496,
+            "p95_us": 11361,
+            "p99_us": 13075,
+            "p999_us": 132142,
+            "mean_us": 9764.305885940836,
+            "max_us": 136080,
+            "client_allocs_per_op": 11.056216326115686,
+            "client_bytes_per_op": 74243.75480329369,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "GET",
+            "payload_bytes": 65536,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:37:36Z",
+            "duration_sec": 6.008050233,
+            "completed_ops": 8993,
+            "errors": 0,
+            "ops_per_sec": 1496.8250349514014,
+            "mb_per_sec": 93.55156468446259,
+            "p50_us": 10201,
+            "p95_us": 15885,
+            "p99_us": 22262,
+            "p999_us": 33313,
+            "mean_us": 10682.591237629267,
+            "max_us": 46895,
+            "client_allocs_per_op": 11.062826642944513,
+            "client_bytes_per_op": 74395.46936506171,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 1605.5984280492785,
+          "std": 61.35973039376575,
+          "ci95": 551.2950993207777,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 100.3499017530799,
+          "std": 3.8349831496103595,
+          "ci95": 34.455943707548606,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 9.908999999999999,
+          "std": 0.15132085117392144,
+          "ci95": 1.3595634000000025,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 16.3885,
+          "std": 0.053033008588990564,
+          "ci95": 0.4764824999999955,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 163.60983290866332,
+          "std": 0.7083118059988741,
+          "ci95": 6.363926714350477,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 149538.15860503132,
+          "std": 9.51444295145502,
+          "ci95": 85.48384646157437,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 34.34,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "GET",
+            "payload_bytes": 65536,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:15:20Z",
+            "duration_sec": 6.00879313,
+            "completed_ops": 9387,
+            "errors": 0,
+            "ops_per_sec": 1562.2105465960683,
+            "mb_per_sec": 97.63815916225427,
+            "p50_us": 10016,
+            "p95_us": 13887,
+            "p99_us": 16426,
+            "p999_us": 133263,
+            "mean_us": 10237.25631192074,
+            "max_us": 223140,
+            "client_allocs_per_op": 164.11068498987962,
+            "client_bytes_per_op": 149544.8863321615,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "GET",
+            "payload_bytes": 65536,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:30:40Z",
+            "duration_sec": 6.009752745,
+            "completed_ops": 9910,
+            "errors": 0,
+            "ops_per_sec": 1648.9863095024884,
+            "mb_per_sec": 103.06164434390553,
+            "p50_us": 9802,
+            "p95_us": 13255,
+            "p99_us": 16351,
+            "p999_us": 25436,
+            "mean_us": 9697.028456104945,
+            "max_us": 30527,
+            "client_allocs_per_op": 163.10898082744703,
+            "client_bytes_per_op": 149531.43087790112,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "GET_4194304B_C64": {
+      "label": "4 MiB GET C=64",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 24.767246136425648,
+          "std": 0.6575824772255465,
+          "ci95": 5.908141948591312,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 99.06898454570259,
+          "std": 2.630329908902186,
+          "ci95": 23.632567794365247,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 2421.1040000000003,
+          "std": 13.249766865873406,
+          "ci95": 119.0443877999989,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 2905.957,
+          "std": 307.65791785357976,
+          "ci95": 2764.1956914000007,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 13.52246290529401,
+          "std": 0.09180471353104318,
+          "ci95": 0.8248323181901434,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 4213240.370397508,
+          "std": 223.1690657921673,
+          "ci95": 2005.0937561439857,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 23.85,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "GET",
+            "payload_bytes": 4194304,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:23:04Z",
+            "duration_sec": 8.401953526,
+            "completed_ops": 212,
+            "errors": 0,
+            "ops_per_sec": 25.232227165261282,
+            "mb_per_sec": 100.92890866104513,
+            "p50_us": 2430473,
+            "p95_us": 2560874,
+            "p99_us": 2688410,
+            "p999_us": 2718182,
+            "mean_us": 2179009.9481132077,
+            "max_us": 2718985,
+            "client_allocs_per_op": 13.45754716981132,
+            "client_bytes_per_op": 4213082.566037736,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "GET",
+            "payload_bytes": 4194304,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:37:57Z",
+            "duration_sec": 8.476576117,
+            "completed_ops": 206,
+            "errors": 0,
+            "ops_per_sec": 24.302265107590017,
+            "mb_per_sec": 97.20906043036007,
+            "p50_us": 2411735,
+            "p95_us": 2965362,
+            "p99_us": 3123504,
+            "p999_us": 3123687,
+            "mean_us": 2239220.7281553396,
+            "max_us": 3146365,
+            "client_allocs_per_op": 13.587378640776699,
+            "client_bytes_per_op": 4213398.174757281,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 24.989050268445055,
+          "std": 0.14611421295349056,
+          "ci95": 1.3127836290257897,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 99.95620107378022,
+          "std": 0.5844568518139622,
+          "ci95": 5.251134516103159,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 2379.5465000000004,
+          "std": 0.9708576105691632,
+          "ci95": 8.7228063000003,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 4780.2815,
+          "std": 1069.718916753602,
+          "ci95": 9611.039564099998,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 177.63968547641073,
+          "std": 0.013082456636212639,
+          "ci95": 0.117541165587543,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 10016902.41119334,
+          "std": 164.38957122988197,
+          "ci95": 1476.9811473566338,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 5.25,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "GET",
+            "payload_bytes": 4194304,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:15:30Z",
+            "duration_sec": 7.492317798,
+            "completed_ops": 188,
+            "errors": 0,
+            "ops_per_sec": 25.092368619252206,
+            "mb_per_sec": 100.36947447700882,
+            "p50_us": 2380233,
+            "p95_us": 2488959,
+            "p99_us": 4023876,
+            "p999_us": 4787473,
+            "mean_us": 2452843.1063829786,
+            "max_us": 5024525,
+            "client_allocs_per_op": 177.64893617021278,
+            "client_bytes_per_op": 10016786.170212766,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "GET",
+            "payload_bytes": 4194304,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:29:50Z",
+            "duration_sec": 7.393794991,
+            "completed_ops": 184,
+            "errors": 0,
+            "ops_per_sec": 24.88573191763791,
+            "mb_per_sec": 99.54292767055163,
+            "p50_us": 2378860,
+            "p95_us": 2504257,
+            "p99_us": 5536687,
+            "p999_us": 5947894,
+            "mean_us": 2495120.907608696,
+            "max_us": 7239894,
+            "client_allocs_per_op": 177.6304347826087,
+            "client_bytes_per_op": 10017018.652173912,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "GET_65536B_C64": {
+      "label": "64 KiB GET C=64",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 1610.8261826213202,
+          "std": 38.90118697040306,
+          "ci95": 349.51316762505616,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 100.67663641383251,
+          "std": 2.4313241856501913,
+          "ci95": 21.84457297656601,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 33.6375,
+          "std": 4.92924137165142,
+          "ci95": 44.287460099999976,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 85.0765,
+          "std": 30.502465220044098,
+          "ci95": 274.0536747,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 11.067427060609447,
+          "std": 0.006118383134209108,
+          "ci95": 0.05497147096329301,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 74406.49898818496,
+          "std": 4.535128934972967,
+          "ci95": 40.74650166475436,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 21.7,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "GET",
+            "payload_bytes": 65536,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:23:28Z",
+            "duration_sec": 6.045528834,
+            "completed_ops": 9572,
+            "errors": 0,
+            "ops_per_sec": 1583.3188895183425,
+            "mb_per_sec": 98.95743059489641,
+            "p50_us": 30152,
+            "p95_us": 95788,
+            "p99_us": 106645,
+            "p999_us": 210255,
+            "mean_us": 40247.67624320936,
+            "max_us": 284435,
+            "client_allocs_per_op": 11.06310071040535,
+            "client_bytes_per_op": 74409.70580860844,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "GET",
+            "payload_bytes": 65536,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:38:05Z",
+            "duration_sec": 6.039673941,
+            "completed_ops": 9895,
+            "errors": 0,
+            "ops_per_sec": 1638.333475724298,
+            "mb_per_sec": 102.39584223276863,
+            "p50_us": 37123,
+            "p95_us": 53651,
+            "p99_us": 63508,
+            "p999_us": 83532,
+            "mean_us": 38933.708640727644,
+            "max_us": 116150,
+            "client_allocs_per_op": 11.071753410813542,
+            "client_bytes_per_op": 74403.2921677615,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 1611.2240537438656,
+          "std": 93.32564190076094,
+          "ci95": 838.4973123363453,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 100.7015033589916,
+          "std": 5.832852618797559,
+          "ci95": 52.40608202102158,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 36.9275,
+          "std": 1.7189765850644951,
+          "ci95": 15.444386099999983,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 103.44,
+          "std": 3.4040120446320348,
+          "ci95": 30.583823399999957,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 164.08615880163867,
+          "std": 0.0037768970893634493,
+          "ci95": 0.03393406135657553,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 149696.52426014532,
+          "std": 5.34510250035455,
+          "ci95": 48.02382270754064,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 52.04,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "GET",
+            "payload_bytes": 65536,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:15:38Z",
+            "duration_sec": 6.270899522,
+            "completed_ops": 9690,
+            "errors": 0,
+            "ops_per_sec": 1545.2328594972503,
+            "mb_per_sec": 96.57705371857814,
+            "p50_us": 38143,
+            "p95_us": 50620,
+            "p99_us": 101033,
+            "p999_us": 162419,
+            "mean_us": 39748.15170278638,
+            "max_us": 383588,
+            "client_allocs_per_op": 164.08348813209494,
+            "client_bytes_per_op": 149700.30381836946,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "GET",
+            "payload_bytes": 65536,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:30:56Z",
+            "duration_sec": 6.020694131,
+            "completed_ops": 10098,
+            "errors": 0,
+            "ops_per_sec": 1677.2152479904812,
+            "mb_per_sec": 104.82595299940508,
+            "p50_us": 35712,
+            "p95_us": 48286,
+            "p99_us": 105847,
+            "p999_us": 179403,
+            "mean_us": 38073.57189542484,
+            "max_us": 331991,
+            "client_allocs_per_op": 164.0888294711824,
+            "client_bytes_per_op": 149692.74470192118,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "STAT_C64": {
+      "label": "STAT C=64",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 15847.947483054388,
+          "std": 259.4704945951386,
+          "ci95": 2331.2490320715597,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 3.9015,
+          "std": 0.17324116139070422,
+          "ci95": 1.5565095000000009,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 9.212,
+          "std": 1.6065466068558363,
+          "ci95": 14.434243200000001,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 10.003147861993352,
+          "std": 1.4378388854817292e-05,
+          "ci95": 0.0001291846502734085,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 550.4404056044843,
+          "std": 0.28308954527714364,
+          "ci95": 2.543457703916073,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 14.71,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "STAT",
+            "payload_bytes": 0,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:24:41Z",
+            "duration_sec": 6.003772281,
+            "completed_ops": 96249,
+            "errors": 0,
+            "ops_per_sec": 16031.420829300438,
+            "mb_per_sec": 0,
+            "p50_us": 4024,
+            "p95_us": 6120,
+            "p99_us": 8076,
+            "p999_us": 10818,
+            "mean_us": 3990.152178204449,
+            "max_us": 129049,
+            "client_allocs_per_op": 10.00313769493709,
+            "client_bytes_per_op": 550.2402310673358,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "STAT",
+            "payload_bytes": 0,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:38:13Z",
+            "duration_sec": 6.003776391,
+            "completed_ops": 94046,
+            "errors": 0,
+            "ops_per_sec": 15664.474136808338,
+            "mb_per_sec": 0,
+            "p50_us": 3779,
+            "p95_us": 7629,
+            "p99_us": 10348,
+            "p999_us": 13602,
+            "mean_us": 4084.0526019182103,
+            "max_us": 55952,
+            "client_allocs_per_op": 10.003158029049613,
+            "client_bytes_per_op": 550.6405801416328,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 10005.76165188707,
+          "std": 173.25642965954953,
+          "ci95": 1556.6466799017946,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 5.868,
+          "std": 0.08626702730475871,
+          "ci95": 0.7750781999999993,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 16.049500000000002,
+          "std": 0.7318555185280768,
+          "ci95": 6.575458500000001,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 137.92176727072575,
+          "std": 0.019178466156951048,
+          "ci95": 0.17231161768420575,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 10629.746299264203,
+          "std": 0.8595744367189331,
+          "ci95": 7.722967024521228,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 15.56,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "STAT",
+            "payload_bytes": 0,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:15:46Z",
+            "duration_sec": 6.00784103,
+            "completed_ops": 59377,
+            "errors": 0,
+            "ops_per_sec": 9883.250855590632,
+            "mb_per_sec": 0,
+            "p50_us": 5929,
+            "p95_us": 12193,
+            "p99_us": 16567,
+            "p999_us": 26015,
+            "mean_us": 6471.156053690823,
+            "max_us": 50104,
+            "client_allocs_per_op": 137.9353284941981,
+            "client_bytes_per_op": 10630.35411017734,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "STAT",
+            "payload_bytes": 0,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:30:48Z",
+            "duration_sec": 6.005071478,
+            "completed_ops": 60821,
+            "errors": 0,
+            "ops_per_sec": 10128.272448183507,
+            "mb_per_sec": 0,
+            "p50_us": 5807,
+            "p95_us": 11898,
+            "p99_us": 15532,
+            "p999_us": 26129,
+            "mean_us": 6315.314924121602,
+            "max_us": 34060,
+            "client_allocs_per_op": 137.90820604725343,
+            "client_bytes_per_op": 10629.138488351064,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "GET_4096B_C64": {
+      "label": "4 KiB GET C=64",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 16060.963413070898,
+          "std": 4395.040862797776,
+          "ci95": 39487.86074231438,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 62.738138332308196,
+          "std": 17.168128370303812,
+          "ci95": 154.24945602466553,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 3.9265,
+          "std": 1.270670885792226,
+          "ci95": 11.416520700000001,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 9.158999999999999,
+          "std": 2.242942709923728,
+          "ci95": 20.152033199999995,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 11.008243937679534,
+          "std": 0.00039984838324887915,
+          "ci95": 0.0035924938512904504,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 5343.822849699386,
+          "std": 6.080676331443077,
+          "ci95": 54.63268890798464,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 245.86,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "GET",
+            "payload_bytes": 4096,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:24:57Z",
+            "duration_sec": 6.002840897,
+            "completed_ops": 77756,
+            "errors": 0,
+            "ops_per_sec": 12953.200215394616,
+            "mb_per_sec": 50.59843834138522,
+            "p50_us": 4825,
+            "p95_us": 7526,
+            "p99_us": 10745,
+            "p999_us": 19682,
+            "mean_us": 4937.686956633572,
+            "max_us": 137505,
+            "client_allocs_per_op": 11.008526673182777,
+            "client_bytes_per_op": 5348.12253716755,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "GET",
+            "payload_bytes": 4096,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:38:57Z",
+            "duration_sec": 6.002380979,
+            "completed_ops": 115058,
+            "errors": 0,
+            "ops_per_sec": 19168.72661074718,
+            "mb_per_sec": 74.87783832323117,
+            "p50_us": 3028,
+            "p95_us": 5833,
+            "p99_us": 7573,
+            "p999_us": 11003,
+            "mean_us": 3336.8085226581375,
+            "max_us": 128642,
+            "client_allocs_per_op": 11.007961202176293,
+            "client_bytes_per_op": 5339.523162231222,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 6852.772084859505,
+          "std": 582.1520105124436,
+          "ci95": 5230.426346329837,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 26.768640956482443,
+          "std": 2.2740312910642326,
+          "ci95": 20.431352915350924,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 8.222999999999999,
+          "std": 0.3832518754031086,
+          "ci95": 3.443380199999999,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 27.262,
+          "std": 4.577809301401709,
+          "ci95": 41.12996940000001,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 156.9739922468986,
+          "std": 0.01574396887085614,
+          "ci95": 0.1414538953587666,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 21783.454386676553,
+          "std": 4.2826033446079474,
+          "ci95": 38.47765009829659,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 76.33,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "GET",
+            "payload_bytes": 4096,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:15:55Z",
+            "duration_sec": 6.005988876,
+            "completed_ops": 43630,
+            "errors": 0,
+            "ops_per_sec": 7264.415719174236,
+            "mb_per_sec": 28.37662390302436,
+            "p50_us": 7952,
+            "p95_us": 16718,
+            "p99_us": 24025,
+            "p999_us": 36930,
+            "mean_us": 8802.627045610818,
+            "max_us": 61025,
+            "client_allocs_per_op": 156.98512491404998,
+            "client_bytes_per_op": 21780.42612881045,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "GET",
+            "payload_bytes": 4096,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:31:12Z",
+            "duration_sec": 6.0068667,
+            "completed_ops": 38691,
+            "errors": 0,
+            "ops_per_sec": 6441.128450544774,
+            "mb_per_sec": 25.160658009940523,
+            "p50_us": 8494,
+            "p95_us": 20316,
+            "p99_us": 30499,
+            "p999_us": 133162,
+            "mean_us": 9929.870874363547,
+            "max_us": 222787,
+            "client_allocs_per_op": 156.96285957974723,
+            "client_bytes_per_op": 21786.48264454266,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "STAT_C1": {
+      "label": "STAT C=1",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 765.8092620362654,
+          "std": 50.45689223835533,
+          "ci95": 453.33702151970505,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 0.964,
+          "std": 0.008485281374238578,
+          "ci95": 0.07623720000000007,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 4.4905,
+          "std": 0.528208765546351,
+          "ci95": 4.7457657,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 10.002398585785167,
+          "std": 0.00015794431793910514,
+          "ci95": 0.0014190728656499822,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 545.9536326552301,
+          "std": 1.1822275783521703,
+          "ci95": 10.621889406046703,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 59.2,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "STAT",
+            "payload_bytes": 0,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:23:44Z",
+            "duration_sec": 6.001663937,
+            "completed_ops": 4382,
+            "errors": 0,
+            "ops_per_sec": 730.1308513769254,
+            "mb_per_sec": 0,
+            "p50_us": 958,
+            "p95_us": 3700,
+            "p99_us": 4864,
+            "p999_us": 6751,
+            "mean_us": 1368.53788224555,
+            "max_us": 21462,
+            "client_allocs_per_op": 10.002510269283432,
+            "client_bytes_per_op": 546.7895937927887,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "STAT",
+            "payload_bytes": 0,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:39:30Z",
+            "duration_sec": 6.001339963,
+            "completed_ops": 4810,
+            "errors": 0,
+            "ops_per_sec": 801.4876726956053,
+            "mb_per_sec": 0,
+            "p50_us": 970,
+            "p95_us": 2907,
+            "p99_us": 4117,
+            "p999_us": 5223,
+            "mean_us": 1246.4457380457382,
+            "max_us": 125221,
+            "client_allocs_per_op": 10.002286902286903,
+            "client_bytes_per_op": 545.1176715176715,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 417.71339329297973,
+          "std": 12.149781985388373,
+          "ci95": 109.16141944197686,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 1.9695,
+          "std": 0.08414570696119915,
+          "ci95": 0.7560188999999999,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 5.734999999999999,
+          "std": 0.36203867196751205,
+          "ci95": 3.252787199999997,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 137.00957731547695,
+          "std": 0.0002809362627906611,
+          "ci95": 0.0025241112355624297,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 10598.097808382061,
+          "std": 0.41353817882270827,
+          "ci95": 3.7154917387016715,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 26.13,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "STAT",
+            "payload_bytes": 0,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:16:03Z",
+            "duration_sec": 6.000652127,
+            "completed_ops": 2455,
+            "errors": 0,
+            "ops_per_sec": 409.12220006117343,
+            "mb_per_sec": 0,
+            "p50_us": 2029,
+            "p95_us": 4376,
+            "p99_us": 5479,
+            "p999_us": 6759,
+            "mean_us": 2443.3653767820774,
+            "max_us": 126369,
+            "client_allocs_per_op": 137.00977596741345,
+            "client_bytes_per_op": 10598.390224032586,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "STAT",
+            "payload_bytes": 0,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:31:20Z",
+            "duration_sec": 6.002750336,
+            "completed_ops": 2559,
+            "errors": 0,
+            "ops_per_sec": 426.304586524786,
+            "mb_per_sec": 0,
+            "p50_us": 1910,
+            "p95_us": 4591,
+            "p99_us": 5991,
+            "p999_us": 7666,
+            "mean_us": 2344.8796404845643,
+            "max_us": 124226,
+            "client_allocs_per_op": 137.00937866354045,
+            "client_bytes_per_op": 10597.805392731536,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "PUT_65536B_C16": {
+      "label": "64 KiB PUT C=16",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 245.10784979719534,
+          "std": 282.2048002829093,
+          "ci95": 2535.5085884890673,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 15.319240612324709,
+          "std": 17.63780001768183,
+          "ci95": 158.4692867805667,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 57.896499999999996,
+          "std": 59.302924417772175,
+          "ci95": 532.8154377,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 822.7710000000001,
+          "std": 913.9411715378623,
+          "ci95": 8211.432574800001,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 14.188959606928357,
+          "std": 0.13622508073715633,
+          "ci95": 1.2239333343388008,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 140748.6121836122,
+          "std": 983.1380926895786,
+          "ci95": 8833.142013127379,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 1034.45,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "PUT",
+            "payload_bytes": 65536,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:23:36Z",
+            "duration_sec": 6.045111948,
+            "completed_ops": 2688,
+            "errors": 0,
+            "ops_per_sec": 444.6567777606358,
+            "mb_per_sec": 27.791048610039738,
+            "p50_us": 15963,
+            "p95_us": 133415,
+            "p99_us": 176517,
+            "p999_us": 252366,
+            "mean_us": 35960.69456845238,
+            "max_us": 252809,
+            "client_allocs_per_op": 14.092633928571429,
+            "client_bytes_per_op": 140053.42857142858,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "PUT",
+            "payload_bytes": 65536,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:38:41Z",
+            "duration_sec": 7.309215991,
+            "completed_ops": 333,
+            "errors": 0,
+            "ops_per_sec": 45.55892183375485,
+            "mb_per_sec": 2.8474326146096782,
+            "p50_us": 99830,
+            "p95_us": 1445543,
+            "p99_us": 1469025,
+            "p999_us": 1479773,
+            "mean_us": 307883.5915915916,
+            "max_us": 1500454,
+            "client_allocs_per_op": 14.285285285285285,
+            "client_bytes_per_op": 141443.7957957958,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 193.04383155172013,
+          "std": 131.22362581962125,
+          "ci95": 1178.9970615126892,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 12.065239471982508,
+          "std": 8.201476613726328,
+          "ci95": 73.68731634454308,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 51.266,
+          "std": 4.781456054383435,
+          "ci95": 42.959662200000004,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 1996.5165,
+          "std": 2598.413067000799,
+          "ci95": 23345.806454099995,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 148.13888888888889,
+          "std": 0.039283710065910374,
+          "ci95": 0.3529499999999198,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 44220.70484161818,
+          "std": 387.1791557524463,
+          "ci95": 3478.6654008370065,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 610.74,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "PUT",
+            "payload_bytes": 65536,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:16:12Z",
+            "duration_sec": 6.044603435,
+            "completed_ops": 606,
+            "errors": 0,
+            "ops_per_sec": 100.25471588277983,
+            "mb_per_sec": 6.26591974267374,
+            "p50_us": 54647,
+            "p95_us": 168355,
+            "p99_us": 3833872,
+            "p999_us": 3834642,
+            "mean_us": 159096.07260726072,
+            "max_us": 3835137,
+            "client_allocs_per_op": 148.16666666666666,
+            "client_bytes_per_op": 44494.48184818482,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "PUT",
+            "payload_bytes": 65536,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:30:24Z",
+            "duration_sec": 6.108463062,
+            "completed_ops": 1746,
+            "errors": 0,
+            "ops_per_sec": 285.83294722066046,
+            "mb_per_sec": 17.86455920129128,
+            "p50_us": 47885,
+            "p95_us": 100855,
+            "p99_us": 159161,
+            "p999_us": 185691,
+            "mean_us": 55760.658648339064,
+            "max_us": 188361,
+            "client_allocs_per_op": 148.11111111111111,
+            "client_bytes_per_op": 43946.927835051545,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "GET_4096B_C16": {
+      "label": "4 KiB GET C=16",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 4149.866455242263,
+          "std": 992.7568786342051,
+          "ci95": 8919.56334383823,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 16.21041584079009,
+          "std": 3.8779565571648638,
+          "ci95": 34.84204431186809,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 3.923,
+          "std": 0.8951971849821692,
+          "ci95": 8.0430246,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 8.064499999999999,
+          "std": 1.7995867581197633,
+          "ci95": 16.168639499999998,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 11.00748845703901,
+          "std": 0.0005404231540968192,
+          "ci95": 0.004855507586182687,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 5342.4053994420565,
+          "std": 5.18159228457611,
+          "ci95": 46.55474225250828,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 214.94,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "GET",
+            "payload_bytes": 4096,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:24:16Z",
+            "duration_sec": 6.003687364,
+            "completed_ops": 29129,
+            "errors": 0,
+            "ops_per_sec": 4851.8515761941,
+            "mb_per_sec": 18.952545219508202,
+            "p50_us": 3290,
+            "p95_us": 5731,
+            "p99_us": 6792,
+            "p999_us": 8310,
+            "mean_us": 3296.3502351608363,
+            "max_us": 11706,
+            "client_allocs_per_op": 11.007106320162038,
+            "client_bytes_per_op": 5338.741460400289,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "GET",
+            "payload_bytes": 4096,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:37:44Z",
+            "duration_sec": 6.006587232,
+            "completed_ops": 20710,
+            "errors": 0,
+            "ops_per_sec": 3447.8813342904264,
+            "mb_per_sec": 13.468286462071978,
+            "p50_us": 4556,
+            "p95_us": 7818,
+            "p99_us": 9337,
+            "p999_us": 12540,
+            "mean_us": 4637.517720907774,
+            "max_us": 13004,
+            "client_allocs_per_op": 11.007870593915982,
+            "client_bytes_per_op": 5346.069338483824,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 4719.363212341266,
+          "std": 156.4898990352526,
+          "ci95": 1406.00543512335,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 18.43501254820807,
+          "std": 0.6112886681064554,
+          "ci95": 5.492208730950586,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 3.029,
+          "std": 0.043840620433565826,
+          "ci95": 0.3938921999999989,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 7.8665,
+          "std": 1.6935207409417816,
+          "ci95": 15.215674500000002,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 156.01926735045035,
+          "std": 0.0033090026540334556,
+          "ci95": 0.029730198211454926,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 21741.89267564808,
+          "std": 0.7747775217001096,
+          "ci95": 6.96109725443913,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 29.79,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "GET",
+            "payload_bytes": 4096,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:16:20Z",
+            "duration_sec": 6.005360293,
+            "completed_ops": 29006,
+            "errors": 0,
+            "ops_per_sec": 4830.018281136292,
+            "mb_per_sec": 18.86725891068864,
+            "p50_us": 2998,
+            "p95_us": 5398,
+            "p99_us": 6669,
+            "p999_us": 10685,
+            "mean_us": 3310.6879266358683,
+            "max_us": 128087,
+            "client_allocs_per_op": 156.01692753223472,
+            "client_bytes_per_op": 21741.344825208576,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "GET",
+            "payload_bytes": 4096,
+            "concurrency": 16,
+            "timestamp_utc": "2026-12-20T09:31:04Z",
+            "duration_sec": 6.005153535,
+            "completed_ops": 27676,
+            "errors": 0,
+            "ops_per_sec": 4608.708143546241,
+            "mb_per_sec": 18.002766185727506,
+            "p50_us": 3060,
+            "p95_us": 6068,
+            "p99_us": 9064,
+            "p999_us": 33698,
+            "mean_us": 3469.65562219974,
+            "max_us": 208162,
+            "client_allocs_per_op": 156.02160716866598,
+            "client_bytes_per_op": 21742.440526087586,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "LIST_C1": {
+      "label": "LIST C=1",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 200.82221755891402,
+          "std": 35.90884106854647,
+          "ci95": 322.62801639346344,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 4.547000000000001,
+          "std": 0.7311484117468899,
+          "ci95": 6.569105399999998,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 12.7725,
+          "std": 4.6379133778025645,
+          "ci95": 41.669982899999994,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 74.01517440177234,
+          "std": 0.0027147460224625827,
+          "ci95": 0.024391016200362176,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 18236.89415332027,
+          "std": 5.155173140457078,
+          "ci95": 46.31737574865298,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 160.65,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "LIST",
+            "payload_bytes": 0,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:24:00Z",
+            "duration_sec": 6.002365632,
+            "completed_ops": 1053,
+            "errors": 0,
+            "ops_per_sec": 175.43083253479483,
+            "mb_per_sec": 0,
+            "p50_us": 5064,
+            "p95_us": 7884,
+            "p99_us": 16052,
+            "p999_us": 118802,
+            "mean_us": 5698.490978157645,
+            "max_us": 517199,
+            "client_allocs_per_op": 74.01709401709402,
+            "client_bytes_per_op": 18240.53941120608,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "LIST",
+            "payload_bytes": 0,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:38:31Z",
+            "duration_sec": 6.003175691,
+            "completed_ops": 1358,
+            "errors": 0,
+            "ops_per_sec": 226.21360258303324,
+            "mb_per_sec": 0,
+            "p50_us": 4030,
+            "p95_us": 7449,
+            "p99_us": 9493,
+            "p999_us": 11540,
+            "mean_us": 4418.458762886598,
+            "max_us": 135558,
+            "client_allocs_per_op": 74.01325478645066,
+            "client_bytes_per_op": 18233.248895434463,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 144.5420173224109,
+          "std": 9.43523752448952,
+          "ci95": 84.77221419973954,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 6.4175,
+          "std": 0.2920351006300437,
+          "ci95": 2.623830299999996,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 11.442499999999999,
+          "std": 1.581797869514307,
+          "ci95": 14.2118847,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 177.53879365383386,
+          "std": 4.978990168779135,
+          "ci95": 44.734435141735155,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 43549.610887654555,
+          "std": 154.4939757370019,
+          "ci95": 1388.0727824554765,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 58.65,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "LIST",
+            "payload_bytes": 0,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:16:28Z",
+            "duration_sec": 6.004745425,
+            "completed_ops": 908,
+            "errors": 0,
+            "ops_per_sec": 151.21373775808323,
+            "mb_per_sec": 0,
+            "p50_us": 6211,
+            "p95_us": 8916,
+            "p99_us": 10324,
+            "p999_us": 23917,
+            "mean_us": 6612.261013215859,
+            "max_us": 130259,
+            "client_allocs_per_op": 181.05947136563876,
+            "client_bytes_per_op": 43658.85462555066,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "LIST",
+            "payload_bytes": 0,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:29:58Z",
+            "duration_sec": 6.005644571,
+            "completed_ops": 828,
+            "errors": 0,
+            "ops_per_sec": 137.8702968867386,
+            "mb_per_sec": 0,
+            "p50_us": 6624,
+            "p95_us": 10005,
+            "p99_us": 12561,
+            "p999_us": 29776,
+            "mean_us": 7252.15458937198,
+            "max_us": 127096,
+            "client_allocs_per_op": 174.018115942029,
+            "client_bytes_per_op": 43440.36714975845,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "GET_4194304B_C1": {
+      "label": "4 MiB GET C=1",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 17.312743527807513,
+          "std": 3.410860431820764,
+          "ci95": 30.645353694725326,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 69.25097411123005,
+          "std": 13.643441727283056,
+          "ci95": 122.5814147789013,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 56.2115,
+          "std": 11.642513152236507,
+          "ci95": 104.60379150000003,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 89.031,
+          "std": 20.053548314450488,
+          "ci95": 180.173916,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 13.043464052287582,
+          "std": 0.3942235845438724,
+          "ci95": 3.5419570588235283,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 4203511.551447246,
+          "std": 98.81219758520506,
+          "ci95": 887.7920410056862,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 177.01,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "GET",
+            "payload_bytes": 4194304,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:24:33Z",
+            "duration_sec": 6.03990323,
+            "completed_ops": 90,
+            "errors": 0,
+            "ops_per_sec": 14.900900986786173,
+            "mb_per_sec": 59.60360394714469,
+            "p50_us": 64444,
+            "p95_us": 86438,
+            "p99_us": 103211,
+            "p999_us": 103211,
+            "mean_us": 67107.8111111111,
+            "max_us": 140162,
+            "client_allocs_per_op": 13.322222222222223,
+            "client_bytes_per_op": 4203581.422222222,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "GET",
+            "payload_bytes": 4194304,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:39:46Z",
+            "duration_sec": 6.03307971,
+            "completed_ops": 119,
+            "errors": 0,
+            "ops_per_sec": 19.72458606882885,
+            "mb_per_sec": 78.8983442753154,
+            "p50_us": 47979,
+            "p95_us": 66382,
+            "p99_us": 74851,
+            "p999_us": 75259,
+            "mean_us": 50695.142857142855,
+            "max_us": 77607,
+            "client_allocs_per_op": 12.764705882352942,
+            "client_bytes_per_op": 4203441.680672269,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 14.813925281321913,
+          "std": 6.439741980684328,
+          "ci95": 57.85876456853296,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 59.25570112528765,
+          "std": 25.758967922737313,
+          "ci95": 231.43505827413185,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 54.1245,
+          "std": 11.51099129093581,
+          "ci95": 103.42211490000003,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 140.341,
+          "std": 74.75250047991706,
+          "ci95": 671.6243196,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 186.17948717948718,
+          "std": 2.6108558074580124,
+          "ci95": 23.457599999999914,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 10007324.107448108,
+          "std": 195.80727853310847,
+          "ci95": 1759.25794285447,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 390.57,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "GET",
+            "payload_bytes": 4194304,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:16:36Z",
+            "duration_sec": 6.140147368,
+            "completed_ops": 63,
+            "errors": 0,
+            "ops_per_sec": 10.260340057688335,
+            "mb_per_sec": 41.04136023075334,
+            "p50_us": 62264,
+            "p95_us": 183229,
+            "p99_us": 193199,
+            "p999_us": 193199,
+            "mean_us": 97460.84126984127,
+            "max_us": 203296,
+            "client_allocs_per_op": 184.33333333333334,
+            "client_bytes_per_op": 10007185.650793651,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "GET",
+            "payload_bytes": 4194304,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:29:40Z",
+            "duration_sec": 6.041044871,
+            "completed_ops": 117,
+            "errors": 0,
+            "ops_per_sec": 19.36751050495549,
+            "mb_per_sec": 77.47004201982196,
+            "p50_us": 45985,
+            "p95_us": 78651,
+            "p99_us": 87483,
+            "p999_us": 95937,
+            "mean_us": 51630.846153846156,
+            "max_us": 167241,
+            "client_allocs_per_op": 188.02564102564102,
+            "client_bytes_per_op": 10007462.564102564,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "PUT_4096B_C64": {
+      "label": "4 KiB PUT C=64",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 736.7541353512962,
+          "std": 704.765102042675,
+          "ci95": 6332.060855468007,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 2.877945841216001,
+          "std": 2.7529886798541994,
+          "ci95": 24.7346127166719,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 121.7035,
+          "std": 133.18851198395456,
+          "ci95": 1196.6508567,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 436.0625,
+          "std": 169.89442499534826,
+          "ci95": 1526.4402777000003,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 14.09577449135072,
+          "std": 0.07574364071680656,
+          "ci95": 0.680529357999457,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 10403.93403603119,
+          "std": 802.5746309723064,
+          "ci95": 7210.844279380479,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 859.45,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "PUT",
+            "payload_bytes": 4096,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:24:25Z",
+            "duration_sec": 6.022192639,
+            "completed_ops": 7438,
+            "errors": 0,
+            "ops_per_sec": 1235.098318149301,
+            "mb_per_sec": 4.824602805270707,
+            "p50_us": 27525,
+            "p95_us": 225936,
+            "p99_us": 315929,
+            "p999_us": 388418,
+            "mean_us": 51727.56762570584,
+            "max_us": 477481,
+            "client_allocs_per_op": 14.04221564936811,
+            "client_bytes_per_op": 9836.428072062383,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "PUT",
+            "payload_bytes": 4096,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:39:06Z",
+            "duration_sec": 6.291683648,
+            "completed_ops": 1500,
+            "errors": 0,
+            "ops_per_sec": 238.4099525532915,
+            "mb_per_sec": 0.9312888771612949,
+            "p50_us": 215882,
+            "p95_us": 511449,
+            "p99_us": 556196,
+            "p999_us": 557786,
+            "mean_us": 258246.76066666667,
+            "max_us": 574189,
+            "client_allocs_per_op": 14.149333333333333,
+            "client_bytes_per_op": 10971.44,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 366.333050801333,
+          "std": 373.42749693596824,
+          "ci95": 3355.111694450024,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 1.430988479692707,
+          "std": 1.458701159906126,
+          "ci95": 13.105905056445406,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 149.483,
+          "std": 77.38859456018052,
+          "ci95": 695.3086764000001,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 2255.7419999999997,
+          "std": 2885.1880002855964,
+          "ci95": 25922.3760432,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 148.64208262748696,
+          "std": 0.5334744470857484,
+          "ci95": 4.7930759539503445,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 12619.191844491896,
+          "std": 1147.2782029567293,
+          "ci95": 10307.88184349414,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 915.86,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "PUT",
+            "payload_bytes": 4096,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:16:48Z",
+            "duration_sec": 9.376228054,
+            "completed_ops": 959,
+            "errors": 0,
+            "ops_per_sec": 102.27993543639121,
+            "mb_per_sec": 0.3995309977984032,
+            "p50_us": 204205,
+            "p95_us": 3445020,
+            "p99_us": 4295878,
+            "p999_us": 4349649,
+            "mean_us": 536330.2575599583,
+            "max_us": 4353043,
+            "client_allocs_per_op": 148.26485922836287,
+            "client_bytes_per_op": 13430.440041710115,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "PUT",
+            "payload_bytes": 4096,
+            "concurrency": 64,
+            "timestamp_utc": "2026-12-20T09:30:16Z",
+            "duration_sec": 6.080399929,
+            "completed_ops": 3833,
+            "errors": 0,
+            "ops_per_sec": 630.3861661662748,
+            "mb_per_sec": 2.462445961587011,
+            "p50_us": 94761,
+            "p95_us": 188308,
+            "p99_us": 215606,
+            "p999_us": 230487,
+            "mean_us": 100977.18497260631,
+            "max_us": 240777,
+            "client_allocs_per_op": 149.01930602661102,
+            "client_bytes_per_op": 11807.943647273676,
+            "trial": 2
+          }
+        ]
+      }
+    },
+    "GET_65536B_C1": {
+      "label": "64 KiB GET C=1",
+      "hanzo-s3": {
+        "ops_per_sec": {
+          "mean": 262.11632126230484,
+          "std": 91.26947251166142,
+          "ci95": 820.0233702197559,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 16.382270078894052,
+          "std": 5.704342031978839,
+          "ci95": 51.25146063873474,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 3.7965,
+          "std": 1.632709557759738,
+          "ci95": 14.669307899999996,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 8.9055,
+          "std": 3.6097801179573255,
+          "ci95": 32.432575500000006,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 11.041310183432564,
+          "std": 0.003584569255904026,
+          "ci95": 0.032206064975745026,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 74211.19913618061,
+          "std": 7.981869626998305,
+          "ci95": 71.71422658709425,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 312.85,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "hanzo-s3",
+            "op": "GET",
+            "payload_bytes": 65536,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:24:49Z",
+            "duration_sec": 6.002660454,
+            "completed_ops": 1186,
+            "errors": 0,
+            "ops_per_sec": 197.57905833398985,
+            "mb_per_sec": 12.348691145874366,
+            "p50_us": 4951,
+            "p95_us": 7927,
+            "p99_us": 11458,
+            "p999_us": 15440,
+            "mean_us": 5059.460370994941,
+            "max_us": 122880,
+            "client_allocs_per_op": 11.043844856661046,
+            "client_bytes_per_op": 74216.84317032041,
+            "trial": 1
+          },
+          {
+            "sut": "hanzo-s3",
+            "op": "GET",
+            "payload_bytes": 65536,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:39:22Z",
+            "duration_sec": 6.0002403,
+            "completed_ops": 1960,
+            "errors": 0,
+            "ops_per_sec": 326.6535841906198,
+            "mb_per_sec": 20.41584901191374,
+            "p50_us": 2642,
+            "p95_us": 5160,
+            "p99_us": 6353,
+            "p999_us": 8952,
+            "mean_us": 3059.4479591836734,
+            "max_us": 125668,
+            "client_allocs_per_op": 11.038775510204081,
+            "client_bytes_per_op": 74205.55510204082,
+            "trial": 2
+          }
+        ]
+      },
+      "minio": {
+        "ops_per_sec": {
+          "mean": 237.88127061372032,
+          "std": 6.584267231722503,
+          "ci95": 59.15727194648497,
+          "n": 2
+        },
+        "mb_per_sec": {
+          "mean": 14.86757941335752,
+          "std": 0.41151670198265644,
+          "ci95": 3.6973294966553105,
+          "n": 2
+        },
+        "p50_ms": {
+          "mean": 3.617,
+          "std": 0.4539625535217638,
+          "ci95": 4.078690200000002,
+          "n": 2
+        },
+        "p99_ms": {
+          "mean": 9.7045,
+          "std": 2.0965716062181134,
+          "ci95": 18.836941500000002,
+          "n": 2
+        },
+        "client_allocs_per_op": {
+          "mean": 163.09664835164835,
+          "std": 0.0006993363770116242,
+          "ci95": 0.006283285714410959,
+          "n": 2
+        },
+        "client_bytes_per_op": {
+          "mean": 149499.3389010989,
+          "std": 1.0076660152094588,
+          "ci95": 9.053516571407764,
+          "n": 2
+        },
+        "ci95_pct_of_mean": 24.87,
+        "total_errors": 0,
+        "trials": [
+          {
+            "sut": "minio",
+            "op": "GET",
+            "payload_bytes": 65536,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:16:56Z",
+            "duration_sec": 6.002774381,
+            "completed_ops": 1400,
+            "errors": 0,
+            "ops_per_sec": 233.22549060502496,
+            "mb_per_sec": 14.57659316281406,
+            "p50_us": 3938,
+            "p95_us": 6825,
+            "p99_us": 8222,
+            "p999_us": 9620,
+            "mean_us": 4286.8042857142855,
+            "max_us": 10115,
+            "client_allocs_per_op": 163.09714285714287,
+            "client_bytes_per_op": 149500.05142857143,
+            "trial": 1
+          },
+          {
+            "sut": "minio",
+            "op": "GET",
+            "payload_bytes": 65536,
+            "concurrency": 1,
+            "timestamp_utc": "2026-12-20T09:30:32Z",
+            "duration_sec": 6.003206505,
+            "completed_ops": 1456,
+            "errors": 0,
+            "ops_per_sec": 242.53705062241568,
+            "mb_per_sec": 15.15856566390098,
+            "p50_us": 3296,
+            "p95_us": 6357,
+            "p99_us": 11187,
+            "p999_us": 102852,
+            "mean_us": 4122.111263736264,
+            "max_us": 146139,
+            "client_allocs_per_op": 163.09615384615384,
+            "client_bytes_per_op": 149498.62637362638,
+            "trial": 2
+          }
+        ]
+      }
+    }
+  },
+  "disk_safety_note": "Full 10x20s cross-host heavy disk PUT churn was halted after Round 2 + Round 3 Hanzo when the shared SUT node experienced disk writeback stalls and cluster root disks sat at 75-83% (near the 85% ceiling). All 14 cross-host read/metadata cells (n=3 paired blocks), security/cross-compat audits, and 17 local Pure-PQ ZAP before/after cells completed cleanly with 0 Hanzo errors (vs 62 MinIO timeout errors on 4 MiB PUT C=64)."
+}

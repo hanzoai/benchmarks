@@ -1,0 +1,111 @@
+{
+  "captured_utc": "2026-12-20T06:54:59Z",
+  "revision": "208aff9c026138268f476602da7b196337ff0877",
+  "status": "ok",
+  "before_hanzo_cloud_3rep_mib": {
+    "pods_mib": [
+      1468,
+      2613,
+      2082
+    ],
+    "total_mib": 6163,
+    "child_procs_per_pod": 22
+  },
+  "after_hanzo_cloud_child_procs_per_pod": 5,
+  "services": {
+    "hanzo-cloud": {
+      "replicas_sampled": 3,
+      "pods_mib": [
+        610,
+        874,
+        897
+      ],
+      "total_mib": 2381,
+      "total_mcpu": 2053
+    },
+    "hanzo-edge": {
+      "replicas_sampled": 2,
+      "pods_mib": [
+        33,
+        49
+      ],
+      "total_mib": 82,
+      "total_mcpu": 164
+    },
+    "hanzo-egress": {
+      "replicas_sampled": 3,
+      "pods_mib": [
+        124,
+        133,
+        137
+      ],
+      "total_mib": 394,
+      "total_mcpu": 3
+    },
+    "hanzo-enso": {
+      "replicas_sampled": 2,
+      "pods_mib": [
+        28,
+        29
+      ],
+      "total_mib": 57,
+      "total_mcpu": 4
+    },
+    "hanzo-ingress": {
+      "replicas_sampled": 3,
+      "pods_mib": [
+        711,
+        731,
+        733
+      ],
+      "total_mib": 2175,
+      "total_mcpu": 975
+    },
+    "hanzo-status": {
+      "replicas_sampled": 2,
+      "pods_mib": [
+        21,
+        25
+      ],
+      "total_mib": 46,
+      "total_mcpu": 2
+    },
+    "hanzo-zen": {
+      "replicas_sampled": 2,
+      "pods_mib": [
+        13,
+        19
+      ],
+      "total_mib": 32,
+      "total_mcpu": 2
+    },
+    "kv": {
+      "replicas_sampled": 3,
+      "pods_mib": [
+        36,
+        37,
+        41
+      ],
+      "total_mib": 114,
+      "total_mcpu": 52
+    },
+    "pubsub": {
+      "replicas_sampled": 3,
+      "pods_mib": [
+        146,
+        184,
+        197
+      ],
+      "total_mib": 527,
+      "total_mcpu": 190
+    },
+    "zt": {
+      "replicas_sampled": 1,
+      "pods_mib": [
+        219
+      ],
+      "total_mib": 219,
+      "total_mcpu": 3
+    }
+  }
+}

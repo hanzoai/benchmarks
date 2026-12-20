@@ -8,6 +8,7 @@ Cross-node switched-LAN benchmark comparing **Hanzo Egress** and **Hanzo Full St
   - [`data/fullstack-pooled-v1.9.10.json`](data/fullstack-pooled-v1.9.10.json) — Post-fix `v1.9.10` pooled Pure-PQ mTLS 1.3 (paced Workload 1 + unpaced Workload 2 saturation ceiling, `2026-12-19T10:27:49Z`)
   - [`frameend-ablation/`](frameend-ablation/README.md) — 6-step `FrameEnd` ablation (`c1_original` through `c6_complete`, `10 × 20 s` trials, `0` errors)
   - [`egress-production/`](egress-production/README.md) — Unmodified production `hanzoai/egress@8243872d` (`/v1/route/` `852.8k tok/s` = `93.0%` parity with relay harness, `/v1/relay` `578.5k`, `inflightWho=16` `429`)
+  - [`egress-turbo/`](egress-turbo/README.md) — Turbo `hanzoai/egress@dd0bc7c` (PR `#12`, `1900m / 1280Mi` 1:1 parity, Pure-PQ `MLKEM1024 + ML-DSA-65 + MLDSA65 + mlockall + span=4 scrub + JSONL audit`): **`1,503,484 ± 151,312 tok/s`** unpaced `C=256` (`1.70×` vs. Centaur `iron-proxy` `884.4k`, `2.99×` vs. prior `@570620a`), `1,405,579 tok/s` `C=64` (`1.75×`), `830,698 tok/s` paced `C=256` (`16.31` vs. `17.26 ms` median TTFT), `0` errors across `531,100` streams
 
 ## Hardware & Testbed
 
