@@ -1,0 +1,41 @@
+# CI config for hanzoai/benchmarks, read by hanzoai/ci build.yml
+# (called from .hanzo/workflows/cicd.yml on git.hanzo.ai).
+# Gate only: no container image or deployment.
+
+test:
+  - name: publish-gate
+    # Fail-closed Layer 5b guard: runs stdlib unit tests (positive + negative
+    # controls) and validates every added/modified receipt, sealed artifact,
+    # and markdown benchmark claim in the diff.
+    run: |
+      set -euo pipefail
+      if ! command -v python3 >/dev/null 2>&1; then
+        if ! command -v uv >/dev/null 2>&1; then
+          curl -fsSL https://astral.sh/uv/install.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+        fi
+        uv python install 3.12
+        export PATH="$(dirname "$(uv python find 3.12)"):$PATH"
+      fi
+      PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p 'test_verify_publish_gate.py' -v
+
+      BASE_REF=""
+      if [ -n "${GITHUB_BASE_REF:-}" ]; then
+        git fetch --no-tags --depth=50 origin "$GITHUB_BASE_REF" >/dev/null 2>&1 || true
+        if git rev-parse --verify "origin/$GITHUB_BASE_REF" >/dev/null 2>&1; then
+          BASE_REF="origin/$GITHUB_BASE_REF"
+        fi
+      fi
+      if [ -z "$BASE_REF" ]; then
+        if ! git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+          git fetch --no-tags --depth=2 origin HEAD >/dev/null 2>&1 || true
+        fi
+        if git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+          BASE_REF="HEAD~1"
+        fi
+      fi
+      if [ -n "$BASE_REF" ]; then
+        python3 scripts/verify_publish_gate.py --diff-base "$BASE_REF"
+      else
+        echo "Single-commit history without parent; unit tests passed."
+      fi

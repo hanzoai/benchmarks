@@ -1,0 +1,48 @@
+name: Publish Gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish-gate:
+    # GitHub mirror only; git.hanzo.ai runs /hanzo.yml via .hanzo/workflows/cicd.yml.
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run publish gate unit tests
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 -m unittest discover -s scripts -p 'test_verify_publish_gate.py' -v
+
+      - name: Enforce publish gate on changed files
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          BASE_REF_NAME: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ -n "${BASE_REF_NAME}" ]; then
+            BASE_REF="origin/${BASE_REF_NAME}"
+          elif [ -n "${BEFORE_SHA}" ] && [ "${BEFORE_SHA}" != "0000000000000000000000000000000000000000" ] && git rev-parse --verify "${BEFORE_SHA}" >/dev/null 2>&1; then
+            BASE_REF="${BEFORE_SHA}"
+          else
+            BASE_REF="HEAD~1"
+          fi
+          python3 scripts/verify_publish_gate.py --diff-base "${BASE_REF}"

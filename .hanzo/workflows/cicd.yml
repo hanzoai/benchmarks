@@ -1,0 +1,17 @@
+# Canonical Factory CI caller — all gate configuration lives in /hanzo.yml.
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  cicd:
+    uses: hanzoai/ci/.github/workflows/build.yml@v2
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+    secrets: inherit
