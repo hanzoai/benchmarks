@@ -5,8 +5,9 @@
 test:
   - name: publish-gate
     # Fail-closed Layer 5b guard: runs stdlib unit tests (positive + negative
-    # controls) and validates every added/modified receipt, sealed artifact,
-    # and markdown benchmark claim in the diff.
+    # controls for all 4 kinds: eval, dataset, training, neural_edit +
+    # --no-sandbox / confined:false rejection) and validates every added or
+    # modified receipt, manifest, sealed artifact, and markdown claim in diff.
     run: |
       set -euo pipefail
       if ! command -v python3 >/dev/null 2>&1; then
